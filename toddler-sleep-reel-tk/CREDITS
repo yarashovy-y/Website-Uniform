@@ -1,0 +1,9 @@
+Same Steps, Every Night (Turkmen subtitles, no narration): credits for third-party material
+
+Font: Cormorant Garamond, by Christian Thalmann (Catharsis Fonts). SIL Open Font License 1.1 (fonts/OFL.txt).
+  Source: https://github.com/google/fonts/tree/main/ofl/cormorantgaramond
+Music: "Sorama" by Çary Hekimow, excerpt from 0:21 to 1:01, supplied by the channel owner. Rights belong to the
+  artist and rights holders; the song file is not kept in this repository.
+End card: Miras logo animation with its sound, supplied by the channel owner (miras/miras-logo-animation.mp4).
+Picture: drawn in code (film.js, Canvas 2D). No generated imagery, no stock footage.
+Production tools: Lemo-Opuscar library (render tools), headless Chromium, ffmpeg.
