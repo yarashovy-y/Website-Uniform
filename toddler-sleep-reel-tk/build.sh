@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuild the Turkmen-subtitle cut (no voice, no music): picture only, with a silent audio track.
+# Rebuild the Turkmen-subtitle cut: no narration; music bed from the Sorama mp3, then the Miras logo.
 # Needs the Lemo-Opuscar library (LIB). SONG = path to the Çary Hekimow "Sorama" mp3 (not kept in the repo).
 set -e
 LIB=${LIB:-/root/lemo-opuscar}
