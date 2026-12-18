@@ -17,3 +17,5 @@ ffmpeg -y -loglevel error -i "$HERE/out/video.mp4" -i "$HERE/out/master.wav" -ma
   -c:a aac -b:a 192k -shortest -movflags +faststart "$HERE/toddler-sleep-reel.mp4"
 ffmpeg -y -loglevel error -ss 35 -i "$HERE/toddler-sleep-reel.mp4" -frames:v 1 -q:v 2 "$HERE/poster.jpg"
 echo "built $HERE/toddler-sleep-reel.mp4"
+# end card: the Miras logo animation with its own sound
+"$PY" "$HERE/../miras/finish_reel.py" "$HERE/toddler-sleep-reel.mp4" "$HERE/toddler-sleep-reel-miras.mp4"
