@@ -45,6 +45,13 @@
     #s5-tag2 {
       color: var(--gold);
     }
+    #s5-iris {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: radial-gradient(circle at 50% 40%, #efe9dc 0%, #e4ddcd 100%);
+      clip-path: circle(0px at 815px 700px);
+    }
     .s5-title {
       position: absolute;
       left: 200px;
@@ -89,6 +96,7 @@
       <div id="s5-t2" class="s5-title clip" data-start="10.0" data-duration="2.8" data-track-index="0">
         <span class="ln">Bir adama</span><span class="ln">ýagşylyk etmek —</span><span class="ln gold">aňsat.</span>
       </div>
+      <div id="s5-iris"></div>
       <div id="s5-t3" class="s5-title clip" data-start="13.0" data-duration="3.5" data-track-index="0">
         <span class="ln">Zynjyry</span><span class="ln gold">dowam et.</span>
       </div>
@@ -174,6 +182,14 @@
       tl.to("#s5-tag2", { opacity: 1, duration: 0.2, ease: "power2.out" }, 13.85);
       ["s5-a", "s5-b", "s5-c", "s5-d", "s5-e"].forEach((id, i) => F.jump(tl, id, 14.1 + i * 0.09, 22));
       F.blink(tl, "s5-b", 15.6);
+
+      // the new member of the chain opens onto the MIRAS card
+      tl.fromTo(
+        "#s5-iris",
+        { clipPath: "circle(0px at 815px 700px)" },
+        { clipPath: "circle(2300px at 815px 700px)", duration: 0.45, ease: "power2.in" },
+        15.4,
+      );
 
       window.__timelines["s5"] = tl;
     })();

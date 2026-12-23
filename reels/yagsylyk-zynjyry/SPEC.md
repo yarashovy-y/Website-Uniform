@@ -1,6 +1,6 @@
 # Ýagşylyk zynjyry (The chain of kindness): Instagram reel
 
-1080×1920, 30 fps, 43.5 s, Turkmen subtitles, no voice. Universal morality; no proverbs or ancestors' sayings.
+1080×1920, 30 fps, 47.3 s (43 s story + 4.5 s MIRAS logo card), Turkmen subtitles, no voice. Universal morality; no proverbs or ancestors' sayings.
 
 | t (s) | Scene | What happens | Turkmen text |
 |---|---|---|---|
@@ -12,3 +12,5 @@
 
 Look: flat illustration, one colour world per act, shared character rig (index.html `FIG`), Montserrat 800 titles, Inter 600 subtitles on a dark scrim. Gold (#FFD166) is kept for the thread and the payoff.
 Transitions: whip (street→stop), iris from the elder (stop→home), cut on exit (home→park), tilt up with the kite (park→finale).
+
+- End card: at 42.35 s a cream circle opens from the golden "Sen!" figure onto the MIRAS logo animation (assets/miras-logo.mp4, its own sound kept), 42.8–47.3 s.
