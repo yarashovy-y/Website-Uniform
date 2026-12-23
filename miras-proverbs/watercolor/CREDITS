@@ -1,0 +1,10 @@
+Atalar sözi: "Damja-damja köl bolar." (Drop by drop, a lake forms). Watercolor Brush, 10 s + Miras logo, Turkmen text, no narration.
+
+Font: Cormorant Garamond, by Christian Thalmann (Catharsis Fonts). SIL Open Font License 1.1 (fonts/OFL.txt).
+  Source: https://github.com/google/fonts/tree/main/ofl/cormorantgaramond
+Music: "Sorama" by Çary Hekimow, excerpt from 0:21 (faded to silence on the bar at 0:32.5), supplied by the
+  channel owner. Rights belong to the artist and rights holders; the song file is not kept in this repository.
+End card: Miras logo animation with its sound, supplied by the channel owner (miras/miras-logo-animation.mp4).
+Picture: painted in code (engine.js, Canvas 2D; paper.py makes the paper texture; main.js). No generated imagery, no stock footage.
+Engine: adapted from the Lemo-Opuscar library (Watercolor Brush style, github.com/lemomo-ai/lemo-opuscar).
+Production tools: Lemo-Opuscar render tools, headless Chromium, ffmpeg.
