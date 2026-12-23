@@ -1,0 +1,66 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    .cap {
+      position: absolute;
+      left: 190px;
+      width: 620px;
+      bottom: 680px;
+      text-align: center;
+      overflow: visible;
+      font-family: "Inter", sans-serif;
+      font-weight: 600;
+      font-size: 46px;
+      line-height: 1.5;
+      color: var(--cream);
+    }
+    .cap-line {
+      background: rgba(29, 27, 38, 0.84);
+      padding: 6px 14px;
+      border-radius: 6px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .w {
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap1" class="cap clip" data-start="3.9" data-duration="2.1" data-track-index="0">
+      <span class="cap-line"><span class="w">Hiç</span> <span class="w">kim</span> <span class="w">görmedi.</span></span>
+    </div>
+    <div id="cap2" class="cap clip" data-start="6.2" data-duration="3.2" data-track-index="0">
+      <span class="cap-line"><span class="w">Ýöne</span> <span class="w">ol</span> <span class="w">ony</span> <span class="w">eýesine</span> <span class="w">gaýtaryp</span> <span class="w">berdi.</span></span>
+    </div>
+    <div id="cap3" class="cap clip" data-start="11.9" data-duration="2.6" data-track-index="0">
+      <span class="cap-line"><span class="w">Ol</span> <span class="w">hem</span> <span class="w">bir</span> <span class="w">ýaşula</span> <span class="w">ýer</span> <span class="w">berdi.</span></span>
+    </div>
+    <div id="cap4" class="cap clip" data-start="16.6" data-duration="3.6" data-track-index="0">
+      <span class="cap-line"><span class="w">Ýaşuly</span> <span class="w">goňşusy</span> <span class="w">bilen</span> <span class="w">çöregini</span> <span class="w">paýlaşdy.</span></span>
+    </div>
+    <div id="cap5" class="cap clip" data-start="22.6" data-duration="3.0" data-track-index="0">
+      <span class="cap-line"><span class="w">Ol</span> <span class="w">tanamaýan</span> <span class="w">bir</span> <span class="w">çaga</span> <span class="w">kömek</span> <span class="w">etdi.</span></span>
+    </div>
+    <div id="cap6" class="cap clip" data-start="27.8" data-duration="3.0" data-track-index="0">
+      <span class="cap-line"><span class="w">Bir</span> <span class="w">ýagşylyk</span> <span class="w">başga</span> <span class="w">bir</span> <span class="w">ýagşylyga</span> <span class="w">sebäp</span> <span class="w">bolýar.</span></span>
+    </div>
+    <div id="cap7" class="cap clip" data-start="31.0" data-duration="2.8" data-track-index="0">
+      <span class="cap-line"><span class="w">Indiki</span> <span class="w">sen</span> <span class="w">bolup</span> <span class="w">bilersiň.</span></span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      document.querySelectorAll(".cap").forEach((cap) => {
+        const start = parseFloat(cap.dataset.start);
+        cap.querySelectorAll(".w").forEach((w, i) => {
+          tl.fromTo(w, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, start + 0.08 + i * 0.13);
+        });
+      });
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>

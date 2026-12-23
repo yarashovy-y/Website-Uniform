@@ -1,0 +1,130 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s2-world {
+      position: absolute;
+      inset: 0;
+      background: #86bcd9;
+    }
+    #s2-back {
+      position: absolute;
+      left: 0;
+      top: 560px;
+      width: 1080px;
+      height: 450px;
+    }
+    #s2-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 1080px;
+      height: 910px;
+      background: #5e95b5;
+      border-top: 14px solid #4f84a3;
+    }
+    #s2-bench {
+      position: absolute;
+      left: 290px;
+      top: 870px;
+      width: 260px;
+      height: 140px;
+    }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-world">
+      <svg id="s2-back" viewBox="0 0 1080 450" aria-hidden="true">
+        <path d="M0 450 V250 H90 V180 H170 V280 H260 V210 H330 V300 H1080 V450 Z" fill="#a3cde3" />
+        <path d="M820 450 V200 H900 V140 H980 V230 H1080 V450 Z" fill="#a3cde3" />
+        <!-- bus stop -->
+        <rect x="756" y="90" width="12" height="360" fill="#23324a" />
+        <circle cx="762" cy="80" r="48" fill="#23324a" />
+        <circle cx="762" cy="80" r="40" fill="#ffd166" />
+        <rect x="738" y="58" width="48" height="38" rx="8" fill="#23324a" />
+        <rect x="744" y="64" width="16" height="12" rx="2" fill="#ffd166" />
+        <rect x="764" y="64" width="16" height="12" rx="2" fill="#ffd166" />
+        <circle cx="748" cy="99" r="4" fill="#23324a" />
+        <circle cx="776" cy="99" r="4" fill="#23324a" />
+      </svg>
+      <svg id="s2-bench" viewBox="0 0 260 140" aria-hidden="true">
+        <rect x="10" y="6" width="240" height="26" rx="6" fill="#8a5a3b" />
+        <rect x="10" y="40" width="240" height="22" rx="6" fill="#8a5a3b" opacity="0.85" />
+        <rect x="0" y="96" width="260" height="16" rx="5" fill="#6e4429" />
+        <rect x="22" y="30" width="12" height="110" fill="#23324a" />
+        <rect x="226" y="30" width="12" height="110" fill="#23324a" />
+      </svg>
+      <div id="s2-floor"></div>
+      <div id="s2-c" class="fig"></div>
+      <div id="s2-b" class="fig"></div>
+      <div id="s2-a" class="fig"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const WAL = (id, x) => `<rect id="${id}" x="${x}" y="204" width="28" height="20" rx="4" fill="#7A4B2A" opacity="0"/>`;
+      F.mount("#s2-b", "B", { x: 610, floor: 1010, scale: 1.25, mood: "sad", props: { L: WAL("s2-b-wal", 12) } });
+      F.mount("#s2-a", "A", { x: 400, floor: 1010, scale: 1.25, mood: "smile", props: { R: WAL("s2-a-wal", 80) } });
+      F.mount("#s2-c", "C", { x: 280, floor: 1010, scale: 1.25 });
+      gsap.set("#s2-a", { x: -700 });
+      gsap.set("#s2-c", { x: -600 });
+      gsap.set("#s2-a-wal", { opacity: 1 });
+      gsap.set("#s2-a-armR", { rotation: -55, svgOrigin: F.ORIG.R });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s2-world", { x: 520, filter: "blur(14px)" }, { x: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, 0);
+
+      // he has lost it
+      F.look(tl, "s2-b", 0.1, 0, 5);
+      F.arm(tl, "s2-b", "L", 0.15, -22, 0.15);
+      F.arm(tl, "s2-b", "R", 0.15, 22, 0.15);
+      F.arm(tl, "s2-b", "L", 0.4, 0, 0.15);
+      F.arm(tl, "s2-b", "R", 0.4, 0, 0.15);
+
+      // she catches up and gives it back
+      F.walk(tl, "s2-a", 0.05, 0.6, 0, { step: 0.13, swing: 24, armsBusy: "R", ease: "power2.out" });
+      F.look(tl, "s2-b", 0.6, -6, 0);
+      F.arm(tl, "s2-a", "R", 0.75, -70, 0.25);
+      F.arm(tl, "s2-b", "L", 0.8, 80, 0.25);
+      F.show(tl, "#s2-a-wal", 1.05, false);
+      F.show(tl, "#s2-b-wal", 1.05, true);
+      F.mood(tl, "s2-b", 1.1, "wow");
+      F.mood(tl, "s2-b", 1.45, "smile");
+      F.arm(tl, "s2-a", "R", 1.45, 0, 0.25);
+      F.arm(tl, "s2-b", "L", 1.5, 25, 0.25);
+      F.show(tl, "#s2-b-wal", 1.95, false);
+      F.arm(tl, "s2-b", "L", 1.95, 0, 0.2);
+
+      // a wave, and she is gone
+      tl.to("#s2-a-armR", { keyframes: { rotation: [0, -150, -125, -150, -125, -150] }, svgOrigin: F.ORIG.R, duration: 0.55, ease: "none" }, 1.75);
+      F.arm(tl, "s2-a", "R", 2.3, 0, 0.12);
+      F.walk(tl, "s2-a", 2.35, 0.7, -760, { step: 0.13, swing: 24, ease: "power1.in" });
+
+      // he sits down to wait
+      F.look(tl, "s2-b", 2.4, 0, 0);
+      F.walk(tl, "s2-b", 2.4, 0.6, -190, { step: 0.2 });
+      F.sit(tl, "s2-b", 3.0, 0.3);
+
+      // an old woman arrives; there is nowhere to sit
+      F.walk(tl, "s2-c", 3.1, 1.4, 0, { step: 0.3, swing: 10, armsBusy: "R" });
+      F.blink(tl, "s2-c", 4.6);
+      F.look(tl, "s2-b", 4.5, -7, 0);
+      F.stand(tl, "s2-b", 4.75, 0.25);
+      F.walk(tl, "s2-b", 5.0, 0.45, -30, { step: 0.2 });
+      F.arm(tl, "s2-b", "L", 5.5, 55, 0.25);
+
+      // he gives her his seat
+      F.walk(tl, "s2-c", 5.55, 0.5, 140, { step: 0.28, swing: 10, armsBusy: "R" });
+      F.arm(tl, "s2-b", "L", 6.1, 0, 0.25);
+      F.sit(tl, "s2-c", 6.1, 0.3);
+      F.look(tl, "s2-c", 6.3, 6, 0);
+      F.mood(tl, "s2-c", 6.45, "smile");
+      F.blink(tl, "s2-b", 6.75);
+
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

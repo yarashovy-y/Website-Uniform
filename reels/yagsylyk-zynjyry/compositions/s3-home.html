@@ -1,0 +1,116 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s3-world {
+      position: absolute;
+      inset: 0;
+      background: #d0664b;
+      clip-path: circle(0px at 420px 800px);
+    }
+    #s3-house {
+      position: absolute;
+      left: 0;
+      top: 600px;
+      width: 1080px;
+      height: 410px;
+    }
+    #s3-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 1080px;
+      height: 910px;
+      background: #a84e39;
+      border-top: 14px solid #8e4130;
+    }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
+    <div id="s3-world">
+      <svg id="s3-house" viewBox="0 0 1080 410" aria-hidden="true">
+        <!-- door and step -->
+        <rect x="335" y="40" width="170" height="330" rx="6" fill="#8e4130" />
+        <rect x="350" y="56" width="140" height="314" rx="4" fill="#6b2f22" />
+        <circle cx="470" cy="220" r="7" fill="#ffd166" />
+        <rect x="290" y="372" width="260" height="38" rx="4" fill="#8e4130" />
+        <!-- window -->
+        <rect x="660" y="60" width="200" height="150" rx="6" fill="#8e4130" />
+        <rect x="674" y="74" width="172" height="122" fill="#f6d38b" />
+        <rect x="756" y="74" width="8" height="122" fill="#8e4130" />
+        <rect x="674" y="131" width="172" height="8" fill="#8e4130" />
+        <!-- crate -->
+        <rect x="660" y="368" width="130" height="42" rx="6" fill="#7a4b2a" />
+        <rect x="660" y="368" width="130" height="12" rx="4" fill="#9a6438" />
+        <!-- plant -->
+        <path d="M120 410 L132 330 H198 L210 410 Z" fill="#8e4130" />
+        <ellipse cx="150" cy="310" rx="26" ry="44" fill="#3fa36b" />
+        <ellipse cx="185" cy="300" rx="22" ry="52" fill="#318654" />
+      </svg>
+      <div id="s3-floor"></div>
+      <div id="s3-d" class="fig"></div>
+      <div id="s3-c" class="fig"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const BREAD = '<circle id="s3-c-bread" cx="94" cy="206" r="19" fill="#D9A25F" stroke="#B07A3C" stroke-width="3" opacity="0"/>';
+      const HALF_R = (id) => `<path id="${id}" d="M94 187 A19 19 0 0 1 94 225 Z" fill="#D9A25F" stroke="#B07A3C" stroke-width="3" opacity="0"/>`;
+      const HALF_L = (id) => `<path id="${id}" d="M26 187 A19 19 0 0 0 26 225 Z" fill="#D9A25F" stroke="#B07A3C" stroke-width="3" opacity="0"/>`;
+      F.mount("#s3-c", "C", { x: 420, floor: 1010, scale: 1.25, mood: "smile", cane: false, props: { R: BREAD + HALF_R("s3-c-halfR"), L: HALF_L("s3-c-halfL") } });
+      F.mount("#s3-d", "D", { x: 725, floor: 1010, scale: 1.25, mood: "sad", props: { L: HALF_L("s3-d-half") } });
+      F.sitPose("s3-c");
+      F.sitPose("s3-d");
+      gsap.set("#s3-d-face", { y: 6 });
+      gsap.set("#s3-d-head", { rotation: 8, svgOrigin: "60 112" });
+
+      const tl = gsap.timeline({ paused: true });
+      // the door opens from the old woman, still sitting where she sat
+      tl.fromTo(
+        "#s3-world",
+        { clipPath: "circle(0px at 420px 800px)" },
+        { clipPath: "circle(1500px at 420px 800px)", duration: 0.55, ease: "power2.inOut" },
+        0,
+      );
+
+      // she has bread; her neighbour sits alone
+      F.arm(tl, "s3-c", "R", 0.6, -40, 0.25);
+      F.show(tl, "#s3-c-bread", 0.6, true, 0.15);
+      F.look(tl, "s3-c", 0.8, 7, 0);
+      F.stand(tl, "s3-c", 1.05, 0.3);
+      F.walk(tl, "s3-c", 1.4, 1.1, 150, { step: 0.3, swing: 10, armsBusy: "R" });
+
+      // breaks it in two
+      F.arm(tl, "s3-c", "R", 2.6, 30, 0.2);
+      F.arm(tl, "s3-c", "L", 2.6, -30, 0.2);
+      F.show(tl, "#s3-c-bread", 2.85, false);
+      F.show(tl, "#s3-c-halfR", 2.85, true);
+      F.show(tl, "#s3-c-halfL", 2.85, true);
+      F.arm(tl, "s3-c", "R", 2.9, -12, 0.2);
+      F.arm(tl, "s3-c", "L", 2.9, 12, 0.2);
+
+      // and shares it
+      F.arm(tl, "s3-c", "R", 3.15, -55, 0.28);
+      tl.to("#s3-d-head", { rotation: 0, svgOrigin: "60 112", duration: 0.25, ease: "power2.out" }, 3.1);
+      F.look(tl, "s3-d", 3.1, -5, 0);
+      F.arm(tl, "s3-d", "L", 3.25, 55, 0.25);
+      F.show(tl, "#s3-c-halfR", 3.5, false);
+      F.show(tl, "#s3-d-half", 3.5, true);
+      F.mood(tl, "s3-d", 3.6, "smile");
+      F.arm(tl, "s3-c", "R", 3.7, -8, 0.25);
+      F.arm(tl, "s3-d", "L", 3.75, 28, 0.25);
+      F.blink(tl, "s3-c", 4.1);
+      F.blink(tl, "s3-d", 4.4);
+
+      // the neighbour gets up and goes on
+      F.look(tl, "s3-d", 4.6, 6, 0);
+      F.stand(tl, "s3-d", 4.7, 0.25);
+      F.walk(tl, "s3-d", 5.0, 0.95, 560, { step: 0.2, armsBusy: "L" });
+
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>
