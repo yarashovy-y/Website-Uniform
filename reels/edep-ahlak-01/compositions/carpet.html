@@ -1,0 +1,258 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #c-carpet {
+      position: absolute;
+      left: 220px;
+      top: 330px;
+      width: 560px;
+      height: 680px;
+    }
+    .c-beam {
+      position: absolute;
+      left: -30px;
+      width: 620px;
+      height: 26px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #3a2418 0%, #24150d 100%);
+    }
+    #c-beam-top {
+      top: -46px;
+    }
+    #c-beam-bottom {
+      top: 700px;
+    }
+    #c-warp {
+      position: absolute;
+      left: 0;
+      top: -30px;
+      width: 560px;
+      height: 740px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(239, 227, 200, 0.42) 0 2px,
+        transparent 2px 14px
+      );
+    }
+    #c-border {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 560px;
+      height: 680px;
+      clip-path: inset(100% 0 0 0);
+    }
+    #c-field {
+      position: absolute;
+      left: 36px;
+      top: 36px;
+      width: 488px;
+      height: 608px;
+      background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 6px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 6px),
+        var(--field);
+      clip-path: inset(100% 0 0 0);
+    }
+    .c-gol {
+      position: absolute;
+      width: 216px;
+      height: 150px;
+      clip-path: inset(100% 0 0 0);
+    }
+    .c-gol svg,
+    .c-dot svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .c-weft {
+      position: absolute;
+      width: 232px;
+      height: 5px;
+      background: var(--wool);
+      opacity: 0;
+    }
+    #c-comb {
+      position: absolute;
+      left: -14px;
+      top: 0;
+      width: 588px;
+      height: 9px;
+      border-radius: 3px;
+      background: var(--wool);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+      opacity: 0;
+    }
+    .c-dot {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+    }
+  </style>
+  <div id="root" data-composition-id="carpet" data-width="1080" data-height="1920">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="c-gol-art" viewBox="-8 0 216 150">
+          <polygon points="0,58 -8,66 -8,84 0,92" fill="#22203A" />
+          <polygon points="200,58 208,66 208,84 200,92" fill="#22203A" />
+          <polygon
+            points="50,2 150,2 198,40 198,110 150,148 50,148 2,110 2,40"
+            fill="#22203A"
+            stroke="#EFE3C8"
+            stroke-width="4"
+          />
+          <polygon points="100,18 62,18 25,48 25,75 100,75" fill="#B5382C" />
+          <polygon points="100,18 138,18 175,48 175,75 100,75" fill="#EFE3C8" />
+          <polygon points="25,75 25,102 62,132 100,132 100,75" fill="#EFE3C8" />
+          <polygon points="100,75 175,75 175,102 138,132 100,132" fill="#B5382C" />
+          <polygon
+            points="100,44 133,75 100,106 67,75"
+            fill="#22203A"
+            stroke="#EFE3C8"
+            stroke-width="3"
+          />
+          <polygon points="100,60 115,75 100,90 85,75" fill="#B5382C" />
+        </symbol>
+        <symbol id="c-dot-art" viewBox="0 0 44 44">
+          <polygon points="22,1 43,22 22,43 1,22" fill="#22203A" stroke="#EFE3C8" stroke-width="3" />
+          <polygon points="22,13 31,22 22,31 13,22" fill="#EFE3C8" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="c-carpet">
+      <div id="c-warp"></div>
+      <div id="c-beam-top" class="c-beam"></div>
+      <div id="c-beam-bottom" class="c-beam"></div>
+
+      <svg id="c-border" viewBox="0 0 560 680" aria-hidden="true">
+        <defs>
+          <pattern id="c-bpat" width="24" height="24" patternUnits="userSpaceOnUse" x="6" y="6">
+            <polygon points="12,5 19,12 12,19 5,12" fill="#EFE3C8" />
+          </pattern>
+        </defs>
+        <path d="M0 0H560V680H0Z M36 36V644H524V36Z" fill="#22203A" fill-rule="evenodd" />
+        <path d="M0 0H560V680H0Z M36 36V644H524V36Z" fill="url(#c-bpat)" fill-rule="evenodd" opacity="0.8" />
+        <rect x="3" y="3" width="554" height="674" fill="none" stroke="#EFE3C8" stroke-width="3" />
+        <rect x="33" y="33" width="494" height="614" fill="none" stroke="#EFE3C8" stroke-width="3" />
+      </svg>
+
+      <div id="c-field"></div>
+
+      <!-- woven bottom row first, as a carpet grows -->
+      <div id="c-gol-bl" class="c-gol" data-layout-allow-overflow style="left: 50px; top: 417px">
+        <svg viewBox="-8 0 216 150"><use href="#c-gol-art" /><polygon class="c-core" points="100,60 115,75 100,90 85,75" fill="#E2A63B" opacity="0" /></svg>
+      </div>
+      <div id="c-gol-br" class="c-gol" data-layout-allow-overflow style="left: 294px; top: 417px">
+        <svg viewBox="-8 0 216 150"><use href="#c-gol-art" /><polygon class="c-core" points="100,60 115,75 100,90 85,75" fill="#E2A63B" opacity="0" /></svg>
+      </div>
+      <div id="c-gol-tl" class="c-gol" data-layout-allow-overflow style="left: 50px; top: 113px">
+        <svg viewBox="-8 0 216 150"><use href="#c-gol-art" /><polygon class="c-core" points="100,60 115,75 100,90 85,75" fill="#E2A63B" opacity="0" /></svg>
+      </div>
+      <div id="c-gol-tr" class="c-gol" data-layout-allow-overflow style="left: 294px; top: 113px">
+        <svg viewBox="-8 0 216 150"><use href="#c-gol-art" /><polygon class="c-core" points="100,60 115,75 100,90 85,75" fill="#E2A63B" opacity="0" /></svg>
+      </div>
+
+      <div id="c-weft-br" class="c-weft" style="left: 286px; top: 417px"></div>
+      <div id="c-weft-tr" class="c-weft" style="left: 286px; top: 113px"></div>
+
+      <div id="c-dot-l" class="c-dot" style="left: 136px; top: 318px">
+        <svg viewBox="0 0 44 44"><use href="#c-dot-art" /></svg>
+      </div>
+      <div id="c-dot-m" class="c-dot" style="left: 258px; top: 318px">
+        <svg viewBox="0 0 44 44"><use href="#c-dot-art" /></svg>
+      </div>
+      <div id="c-dot-r" class="c-dot" style="left: 380px; top: 318px">
+        <svg viewBox="0 0 44 44"><use href="#c-dot-art" /></svg>
+      </div>
+
+      <div id="c-comb"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      gsap.set(".c-dot", { scale: 0, transformOrigin: "50% 50%" });
+      const tl = gsap.timeline({ paused: true });
+      const W = 1.1; // one row woven
+      const knot = (n) => "steps(" + n + ")";
+
+      // start states (seek-safe)
+      tl.set("#c-field", { clipPath: "inset(100% 0% 0% 0%)" }, 0);
+      tl.set("#c-border", { clipPath: "inset(100% 0% 0% 0%)" }, 0);
+      tl.set(".c-gol", { clipPath: "inset(100% 0% 0% 0%)" }, 0);
+      tl.set("#c-comb", { y: 668, opacity: 0 }, 0);
+      tl.set(".c-weft", { y: 146, opacity: 0 }, 0);
+      tl.set(".c-beam", { y: 0, opacity: 1 }, 0);
+
+      // hook: the comb settles at the foot of the empty loom
+      tl.fromTo("#c-comb", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 2.5);
+      tl.to("#c-comb", { y: 640, duration: 0.3, ease: "power2.out" }, 2.7);
+
+      // rows: field rises with the comb; the göl in that row is knotted as the front passes it
+      function row(t, fromPct, toPct, combFrom, combTo, gol) {
+        tl.fromTo(
+          "#c-field",
+          { clipPath: "inset(" + fromPct + "% 0% 0% 0%)" },
+          { clipPath: "inset(" + toPct + "% 0% 0% 0%)", duration: W, ease: knot(12) },
+          t,
+        );
+        tl.fromTo("#c-comb", { y: combFrom, opacity: 1 }, { y: combTo, opacity: 1, duration: W, ease: knot(12) }, t);
+        tl.fromTo(
+          gol,
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: W * 0.5, ease: knot(6) },
+          t + W * 0.25,
+        );
+        tl.to("#c-comb", { opacity: 0, duration: 0.15, ease: "none" }, t + W + 0.05);
+      }
+      // a göl knotted into field that is already woven
+      function knotIn(t, gol, weft) {
+        tl.fromTo(weft, { y: 146, opacity: 1 }, { y: 0, opacity: 1, duration: 0.9, ease: knot(10) }, t);
+        tl.fromTo(
+          gol,
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: knot(10) },
+          t,
+        );
+        tl.to(weft, { opacity: 0, duration: 0.12, ease: "none" }, t + 0.95);
+      }
+
+      row(3.4, 100, 50, 640, 336, "#c-gol-bl"); // Ilki sen salam ber.
+      knotIn(6.2, "#c-gol-br", "#c-weft-br"); // Ulyny syla, kiçini söý.
+      row(9.0, 50, 0, 336, 32, "#c-gol-tl"); // «Sag bol» diýmegi unutma.
+      knotIn(11.8, "#c-gol-tr", "#c-weft-tr"); // Biriniň sözüni bölme.
+
+      // character: the border is woven round, small motifs are knotted, the carpet leaves the loom
+      tl.fromTo(
+        "#c-border",
+        { clipPath: "inset(100% 0% 0% 0%)" },
+        { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: knot(16) },
+        14.7,
+      );
+      tl.fromTo("#c-comb", { y: 676, opacity: 1 }, { y: -4, opacity: 1, duration: 1.3, ease: knot(16) }, 14.7);
+      tl.to("#c-comb", { opacity: 0, duration: 0.15, ease: "none" }, 16.05);
+      tl.fromTo(
+        ["#c-dot-l", "#c-dot-m", "#c-dot-r"],
+        { scale: 0 },
+        { scale: 1, duration: 0.35, ease: "power3.out", stagger: 0.15 },
+        16.2,
+      );
+      tl.fromTo("#c-beam-top", { y: 0, opacity: 1 }, { y: -40, opacity: 0, duration: 0.45, ease: "power2.in" }, 17.1);
+      tl.fromTo("#c-beam-bottom", { y: 0, opacity: 1 }, { y: 40, opacity: 0, duration: 0.45, ease: "power2.in" }, 17.1);
+
+      // payoff: the heart of every göl turns gold, in the order it was woven
+      tl.fromTo(
+        ["#c-gol-bl .c-core", "#c-gol-br .c-core", "#c-gol-tl .c-core", "#c-gol-tr .c-core"],
+        { opacity: 0 },
+        { opacity: 1, duration: 0.25, ease: "power2.out", stagger: 0.18 },
+        19.5,
+      );
+
+      window.__timelines["carpet"] = tl;
+    })();
+  </script>
+</template>

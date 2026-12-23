@@ -1,0 +1,58 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #h-block {
+      position: absolute;
+      left: 200px;
+      top: 455px;
+      width: 688px;
+      padding: 34px 28px 38px;
+      background: var(--indigo);
+      border: 3px solid var(--wool);
+    }
+    #h-label {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 700;
+      font-size: 34px;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+    #h-title {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 76px;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+      color: var(--wool);
+    }
+    #h-q {
+      color: var(--wool);
+    }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1080" data-height="1920">
+    <div id="h-card" class="clip" data-start="0" data-duration="3.4" data-track-index="0">
+      <div id="h-block">
+        <div id="h-label">Edep we ahlak</div>
+        <div id="h-title">Bir ýagşy<br />sözüň bahasy<br /><span id="h-q">näçe?</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // the question is on screen from frame 0; "näçe?" takes the gold at 1.1 s
+      tl.fromTo("#h-q", { color: "#EFE3C8" }, { color: "#E2A63B", duration: 0.3, ease: "power2.out" }, 1.1);
+      // leaves the loom so the weaving can begin
+      tl.fromTo(
+        "#h-block",
+        { opacity: 1, filter: "blur(0px)" },
+        { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" },
+        3.1,
+      );
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,79 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    .p-block {
+      position: absolute;
+      left: 220px;
+      width: 560px;
+      bottom: 680px;
+    }
+    .p-label {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .p-line {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 60px;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: var(--wool);
+    }
+    .p-gold {
+      color: var(--gold);
+    }
+    #e-block .p-line {
+      font-size: 56px;
+    }
+  </style>
+  <div id="root" data-composition-id="proverb" data-width="1080" data-height="1920">
+    <!-- payoff: answers the hook -->
+    <div id="p-card" class="clip" data-start="0" data-duration="4.45" data-track-index="0">
+      <div id="p-block" class="p-block">
+        <div id="p-label" class="p-label">Türkmen halk nakyly</div>
+        <div id="p-line1" class="p-line">Ýagşy söz —</div>
+        <div id="p-line2" class="p-line p-gold">ýarym döwlet.</div>
+      </div>
+    </div>
+    <!-- task for today -->
+    <div id="e-card" class="clip" data-start="4.45" data-duration="2.75" data-track-index="0">
+      <div id="e-block" class="p-block">
+        <div id="e-label" class="p-label">Edep — adamyň bezegi.</div>
+        <div id="e-line1" class="p-line">Şu gün bir</div>
+        <div id="e-line2" class="p-line">ýagşy söz aýt.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const weave = (sel, t, d, n) =>
+        tl.fromTo(
+          sel,
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: d, ease: "steps(" + n + ")" },
+          t,
+        );
+      weave("#p-label", 0.1, 0.35, 6);
+      weave("#p-line1", 0.3, 0.45, 8);
+      weave("#p-line2", 0.7, 0.45, 8);
+      // unwoven top-down before the last line
+      tl.fromTo(
+        "#p-block",
+        { clipPath: "inset(0% 0% 0% 0%)" },
+        { clipPath: "inset(0% 0% 100% 0%)", duration: 0.3, ease: "steps(6)" },
+        4.1,
+      );
+      weave("#e-label", 4.5, 0.35, 6);
+      weave("#e-line1", 4.7, 0.4, 8);
+      weave("#e-line2", 5.0, 0.45, 8);
+      window.__timelines["proverb"] = tl;
+    })();
+  </script>
+</template>
