@@ -1,0 +1,85 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #6b4a33 0%, #3b2a22 75%);
+    }
+    #s2-page {
+      position: absolute;
+      left: 150px;
+      top: 380px;
+      width: 780px;
+      height: 760px;
+      border-radius: 10px;
+      background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 65px, rgba(120, 90, 60, 0.28) 65px 67px), #f3e6c8;
+      background-position: 0 92px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    #s2-date {
+      position: absolute;
+      right: 46px;
+      top: 30px;
+      font-family: "Inter", sans-serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 36px;
+      color: #b3262c;
+    }
+    #s2-lines {
+      position: absolute;
+      left: 52px;
+      top: 104px;
+      width: 690px;
+      font-family: "Inter", sans-serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 44px;
+      line-height: 67px;
+      color: #3b2a22;
+    }
+    #s2-lines .ln {
+      display: block;
+      white-space: nowrap;
+    }
+    #s2-lines .n {
+      color: #b3262c;
+      font-weight: 800;
+    }
+    #s2-fade {
+      position: absolute;
+      inset: 0;
+      background: #f3e6c8;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-page">
+      <div id="s2-date">1995</div>
+      <div id="s2-lines">
+        <span class="ln">Bu gün oglum bilen</span>
+        <span class="ln">baga bardyk.</span>
+        <span class="ln">Ol <span class="n">21</span> gezek: “Ol näme?”</span>
+        <span class="ln">diýip sorady.</span>
+        <span class="ln">Men <span class="n">21</span> gezek jogap berdim</span>
+        <span class="ln">we her gezek</span>
+        <span class="ln">ony gujakladym.</span>
+      </div>
+    </div>
+    <div id="s2-fade"></div>
+  </div>
+  <script>
+    (function () {
+      // the father's old diary, written the day his son was small
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s2-page", { scale: 1.18, rotation: 0, opacity: 0 }, { scale: 1, rotation: -2, opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
+      tl.fromTo("#s2-date", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0.3);
+      tl.fromTo("#s2-lines .ln", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.42, ease: "power1.inOut", stagger: 0.44 }, 0.4);
+      tl.to("#s2-page", { scale: 1.04, duration: 4.2, ease: "none" }, 0.45);
+      // memory: the page dissolves into the past
+      tl.to("#s2-fade", { opacity: 1, duration: 0.45, ease: "power1.in" }, 4.55);
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

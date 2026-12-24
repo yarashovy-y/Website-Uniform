@@ -1,0 +1,190 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s4-world {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #d9744a 0%, #f09a5b 24%, #f8d59b 50%);
+    }
+    #s4-park {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1010px;
+    }
+    #s4-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 1080px;
+      height: 910px;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 178px, rgba(90, 60, 40, 0.1) 178px 182px), #d8c7a8;
+      border-top: 14px solid #b9a582;
+    }
+    #s4-bird {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 70px;
+      height: 56px;
+    }
+    #s4-q {
+      font-size: 34px;
+      top: 586px;
+    }
+    #s4-a {
+      font-size: 42px;
+      top: 556px;
+    }
+    .s4-title {
+      position: absolute;
+      left: 170px;
+      width: 720px;
+      bottom: 680px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 60px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      z-index: 5;
+    }
+    .s4-title .ln {
+      display: block;
+    }
+    .s4-title .gold {
+      color: var(--gold);
+    }
+    #s4-t2 {
+      font-size: 72px;
+    }
+    #s4-scrim {
+      position: absolute;
+      left: 0;
+      top: 1024px;
+      width: 1080px;
+      height: 896px;
+      background: #3b2a22;
+      opacity: 0;
+    }
+    #s4-iris {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: radial-gradient(circle at 50% 40%, #efe9dc 0%, #e4ddcd 100%);
+      clip-path: circle(0px at 560px 820px);
+    }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-world">
+      <svg id="s4-park" data-layout-allow-overflow viewBox="0 0 1080 1010" aria-hidden="true"></svg>
+      <div id="s4-floor"></div>
+      <div id="s4-scrim"></div>
+      <div id="s4-c" class="fig"></div>
+      <div id="s4-b" class="fig"></div>
+      <div id="s4-bird"></div>
+      <div id="s4-hearts"></div>
+      <div id="s4-q" class="bub bub-thx bub-white">Ol näme?</div>
+      <div id="s4-a" class="bub bub-thx">Serçe, kaka.</div>
+      <div id="s4-cnt-host"></div>
+
+      <div id="s4-t1" class="s4-title clip" data-start="7.0" data-duration="2.6" data-track-index="0">
+        <span class="ln">Olar saňa müň gezek</span><span class="ln">jogap berdiler.</span>
+      </div>
+      <div id="s4-t2" class="s4-title clip" data-start="9.7" data-duration="2.3" data-track-index="0">
+        <span class="ln">Indi seniň</span><span class="ln gold">nobatyň.</span>
+      </div>
+      <div id="s4-t3" class="s4-title clip" data-start="12.1" data-duration="3.4" data-track-index="0">
+        <span class="ln">Bu gün ene-ataňa</span><span class="ln gold">jaň etdiňmi?</span>
+      </div>
+    </div>
+    <div id="s4-iris"></div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG, K = window.PARK;
+      document.querySelector("#s4-park").innerHTML = K.backdrop(window.ASH.GOLDEN);
+      document.querySelector("#s4-bird").innerHTML = K.bird("s4-bird");
+      document.querySelector("#s4-cnt-host").innerHTML = K.counter("s4-cnt", 4);
+      document.querySelector("#s4-hearts").innerHTML = [0, 1, 2, 3, 4].map((i) => K.heart("s4-h" + i, i % 2 ? "#FFD166" : "#E5484D")).join("");
+
+      const BOOK = `<g id="s4-b-book"><rect x="76" y="194" width="34" height="42" rx="3" fill="#7A4A28"/><rect x="80" y="198" width="26" height="34" fill="#E9D8B0"/><path d="M84 206 H102 M84 214 H102 M84 222 H98" stroke="#9A8060" stroke-width="2"/></g>`;
+      // back to today: the son has read the diary
+      F.mount("#s4-c", "C", { x: 470, floor: 1010, scale: 1.25, mood: "sad", cane: false });
+      F.mount("#s4-b", "B", { x: 650, floor: 1010, scale: 1.25, mood: "sad", props: { R: BOOK } });
+      F.sitPose("s4-c");
+      F.sitPose("s4-b");
+      gsap.set("#s4-b-armR", { rotation: 48, svgOrigin: F.ORIG.R });
+      gsap.set("#s4-b-face", { x: 2, y: 7 });
+      gsap.set("#s4-c-face", { x: -2, y: 7 });
+      gsap.set("#s4-bird", { x: 230, y: -200, opacity: 0 });
+      gsap.set("#s4-cnt", { opacity: 0 });
+      gsap.set("#s4-q", { left: 450, xPercent: -50, scale: 0, opacity: 0 });
+      gsap.set("#s4-a", { left: 640, xPercent: -50, scale: 0, opacity: 0 });
+      [0, 1, 2, 3, 4].forEach((i) => gsap.set("#s4-h" + i, { left: 470 + i * 36, top: 740 }));
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s4-world", { filter: "sepia(0.8) saturate(0.8) contrast(0.95)" }, { filter: "sepia(0) saturate(1) contrast(1)", duration: 0.9, ease: "power1.inOut" }, 0);
+      F.blink(tl, "s4-b", 0.9);
+
+      // the sparrow comes back; the father hardly dares to ask
+      K.land(tl, "s4-bird", 0.9, 230, 956);
+      F.look(tl, "s4-c", 1.4, -7, 3, 0.3);
+      tl.to("#s4-cnt", { opacity: 1, duration: 0.2, ease: "none" }, 1.6);
+      K.tick(tl, "s4-cnt", 1.7, 4);
+      tl.fromTo("#s4-q", { scale: 0, opacity: 0 }, { scale: 0.9, opacity: 0.92, duration: 0.3, ease: "back.out(1.6)" }, 1.7);
+
+      // this time the son puts everything down and holds him
+      tl.to("#s4-b-armR", { rotation: 0, svgOrigin: F.ORIG.R, duration: 0.35, ease: "power2.inOut" }, 2.0);
+      F.look(tl, "s4-b", 2.05, -7, 0, 0.2);
+      tl.to("#s4-q", { opacity: 0, y: -14, duration: 0.2, ease: "power1.in" }, 2.5);
+      tl.to("#s4-b", { x: -40, duration: 0.4, ease: "power2.out" }, 2.5);
+      tl.to("#s4-b-rig", { rotation: -8, svgOrigin: "60 300", duration: 0.4, ease: "power2.out" }, 2.5);
+      F.arm(tl, "s4-b", "L", 2.6, 80, 0.4);
+      F.look(tl, "s4-c", 2.7, 6, 0, 0.2);
+      F.mood(tl, "s4-c", 2.8, "wow");
+      F.arm(tl, "s4-c", "R", 2.9, 38, 0.4);
+      F.mood(tl, "s4-b", 3.0, "smile");
+      tl.fromTo("#s4-a", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.2)" }, 3.2);
+      tl.to("#s4-cnt", { borderColor: "#FFD166", duration: 0.2, ease: "none" }, 3.2);
+      F.mood(tl, "s4-c", 3.6, "smile");
+      [0, 1, 2, 3, 4].forEach((i) => {
+        tl.fromTo("#s4-h" + i, { opacity: 0, y: 0, scale: 0.5 }, { opacity: 1, y: -120 - (i % 3) * 30, scale: 1, duration: 0.7, ease: "power1.out" }, 3.4 + i * 0.22);
+        tl.to("#s4-h" + i, { opacity: 0, y: -240 - (i % 3) * 30, duration: 0.6, ease: "power1.in" }, 4.1 + i * 0.22);
+      });
+      F.blink(tl, "s4-c", 4.4);
+      K.hop(tl, "s4-bird", 4.6, 262, 956);
+      tl.to("#s4-a", { opacity: 0, y: -14, duration: 0.2, ease: "power1.in" }, 5.6);
+      tl.to("#s4-cnt", { opacity: 0, duration: 0.3, ease: "none" }, 5.4);
+
+      // the two of them watch the sparrow together
+      F.look(tl, "s4-b", 6.2, -7, 4, 0.3);
+      F.look(tl, "s4-c", 6.4, -7, 4, 0.3);
+      K.hop(tl, "s4-bird", 7.6, 238, 956);
+      F.blink(tl, "s4-b", 8.3);
+      F.blink(tl, "s4-c", 10.1);
+      K.hop(tl, "s4-bird", 11.0, 260, 956);
+      F.blink(tl, "s4-b", 12.6);
+
+      // titles over a dark floor
+      tl.to("#s4-scrim", { opacity: 0.75, duration: 0.5, ease: "power1.inOut" }, 6.6);
+      function title(sel, t, out) {
+        tl.fromTo(sel + " .ln", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power3.out", stagger: 0.14 }, t);
+        if (out) tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, out);
+      }
+      title("#s4-t1", 7.05, 9.4);
+      title("#s4-t2", 9.75, 11.8);
+      title("#s4-t3", 12.15);
+
+      // father and son open onto the MIRAS card
+      tl.fromTo("#s4-iris", { clipPath: "circle(0px at 560px 820px)" }, { clipPath: "circle(2300px at 560px 820px)", duration: 0.45, ease: "power2.in" }, 14.85);
+
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>

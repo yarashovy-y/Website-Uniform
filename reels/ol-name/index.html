@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="tk" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ink: #1d1b26;
+        --cream: #fff4e0;
+        --gold: #ffd166;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #2f7f79;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+      .fig {
+        position: absolute;
+      }
+      .fig svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+    </style>
+    <script>
+      /* Shared character rig. Every scene mounts its people with FIG.mount and acts them with these helpers.
+         A figure is drawn in a 140×320 box (viewBox -10 -10 140 320); its feet stand at y 300. */
+      window.FIG = (function () {
+        const INK = "#1D1B26";
+        /* Turkmen national dress, drawn from the user's reference photos.
+           don: a man's wrap robe with trimmed edges, white shirt at the neck, a guşak sash with hanging ends, trousers and boots.
+           dress: a long köýnek with an embroidered ýaka panel, a gold brooch, an embroidered hem and balak cuffs.
+           head: telpek (shaggy sheepskin hat), scarf (married woman's floral headscarf), boruk (girl's tall headdress, with plaits). */
+        const GOLD = "#F2C14E";
+        const PEOPLE = {
+          A: { outfit: "dress", body: "#1F2F6B", arm: "#1A285C", skin: "#E8B48E", hair: "#22160F", legs: "#1F2F6B", boot: "#3A2A22",
+               head: "scarf", scarf: "#C8302B", tail: "#3E8EE0", yaka: ["#3E8EE0", "#F6F1E7", "#C8302B"] },
+          B: { outfit: "don", body: "#9A6B45", arm: "#875C3A", trim: "#B3262C", sash: "#B3262C", skin: "#D49A6E", hair: "#1E1E1E",
+               legs: "#2A2A2E", boot: "#6B4226", head: "telpek", hat: "#F4F0E6", shade: "#D6CDBB", beard: "short" },
+          C: { outfit: "don", body: "#9E2328", arm: "#861D22", trim: "#E2B048", stripes: "#E2B048", sash: "#5B3A2A", skin: "#D9A27C", hair: "#E8E4DC",
+               legs: "#2E2A26", boot: "#7A4A28", head: "telpek", hat: "#3B2618", shade: "#24160D", beard: "white", cane: true },
+          D: { outfit: "dress", body: "#C62828", arm: "#AA2020", skin: "#E4AE87", hair: "#1E140E", legs: "#C62828", boot: "#6E1A1A",
+               head: "boruk", cap: "#B71C1C", yaka: [GOLD, "#1D1B26", GOLD] },
+          E: { outfit: "don", body: "#C8302B", arm: "#AE2824", trim: GOLD, stripes: "#7A1515", sash: "#8E1B1B", skin: "#EDBE96", hair: "#1E140E",
+               legs: "#1D1B26", boot: "#1D1B26", head: "telpek", hat: "#F4F0E6", shade: "#D6CDBB" },
+        };
+        const BRAID = (p, x, dx) =>
+          [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<ellipse cx="${x + dx * i}" cy="${100 + i * 14}" rx="6" ry="8.5" fill="${p.hair}"/>`).join("") +
+          `<path d="M${x + dx * 7 - 4} 204 L${x + dx * 7 + 4} 204 L${x + dx * 7 + 6} 218 L${x + dx * 7 - 6} 218 Z" fill="${GOLD}"/>`;
+        /* behind the face */
+        function headBack(p) {
+          if (p.head === "scarf")
+            return `<path d="M84 90 Q100 110 106 150 L92 156 Q86 122 74 100 Z" fill="${p.tail}"/>
+                    <path d="M36 90 Q22 112 20 140 L32 144 Q36 118 46 100 Z" fill="${p.tail}"/>`;
+          return "";
+        }
+        /* over the face's top: hats, beards, scarves, headdresses, plaits */
+        function headFront(p) {
+          let o = "";
+          if (p.beard === "short")
+            o += `<path d="M29 86 Q31 120 60 124 Q89 120 91 86 Q88 104 75 109 Q60 113 45 109 Q32 104 29 86 Z" fill="${p.hair}"/>
+                  <path d="M47 92 Q60 86 73 92 Q60 90 47 92 Z" fill="${p.hair}"/>`;
+          if (p.beard === "white")
+            o += `<path d="M27 84 Q26 142 60 154 Q94 142 93 84 Q90 104 76 107 Q60 111 44 107 Q30 104 27 84 Z" fill="${p.hair}"/>
+                  <path d="M42 94 Q60 84 78 94 Q60 91 42 94 Z" fill="${p.hair}"/>`;
+          if (p.head === "telpek") {
+            o += `<rect x="28" y="70" width="7" height="18" rx="3" fill="${p.beard === "white" ? p.hair : "#1E1E1E"}"/><rect x="85" y="70" width="7" height="18" rx="3" fill="${p.beard === "white" ? p.hair : "#1E1E1E"}"/>`;
+            o += `<path d="M18 74 C12 32 34 6 60 6 C86 6 108 32 102 74 Q60 64 18 74 Z" fill="${p.hat}"/>`;
+            const rim = [[19, 60], [16, 44], [22, 28], [33, 16], [47, 9], [60, 7], [73, 9], [87, 16], [98, 28], [104, 44], [101, 60]];
+            o += rim.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${p.hat}"/>`).join("");
+            o += [24, 34, 44, 54, 64, 74, 84, 94].map((x, i) => `<circle cx="${x + 1}" cy="${71 - (i === 0 || i === 7 ? 0 : 2)}" r="6.5" fill="${p.hat}"/>`).join("");
+            o += `<g stroke="${p.shade}" stroke-width="2.6" fill="none" stroke-linecap="round">` +
+              [[32, 30], [50, 20], [68, 20], [84, 30], [26, 48], [42, 42], [58, 36], [74, 42], [90, 48], [34, 60], [52, 54], [68, 54], [84, 60]]
+                .map(([x, y]) => `<path d="M${x} ${y} q4 -6 8 0 q-1 5 -5 4"/>`).join("") + `</g>`;
+          }
+          if (p.head === "scarf")
+            o += `<path d="M30 84 Q32 63 60 62 Q88 63 90 84 Q80 70 60 70 Q40 70 30 84 Z" fill="${p.hair}"/>
+                  <path d="M26 86 Q24 40 60 39 Q96 40 94 86 Q90 61 60 59 Q30 61 26 86 Z" fill="${p.scarf}"/>
+                  <path d="M27 82 Q31 62 60 60 Q89 62 93 82" stroke="${p.tail}" stroke-width="3.5" fill="none"/>` +
+              [[44, 48, "#F2C14E"], [60, 44, "#3E8EE0"], [76, 48, "#F2C14E"], [34, 64, "#3E8EE0"], [86, 64, "#3E8EE0"], [52, 54, "#7CC36E"], [68, 54, "#7CC36E"]]
+                .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#FFF4E0"/>`).join("");
+          if (p.head === "boruk") {
+            o += `<path d="M30 84 Q32 63 60 62 Q88 63 90 84 Q80 70 60 70 Q40 70 30 84 Z" fill="${p.hair}"/>`;
+            o += `<path d="M30 70 L33 30 Q60 24 87 30 L90 70 Q60 63 30 70 Z" fill="${p.cap}"/>`;
+            o += [36, 44, 52, 60, 68, 76, 84].map((x) => `<circle cx="${x}" cy="64" r="3.6" fill="${GOLD}"/>`).join("");
+            o += [40, 50, 60, 70, 80].map((x) => `<circle cx="${x}" cy="46" r="4.2" fill="${GOLD}"/><circle cx="${x}" cy="46" r="1.6" fill="${p.cap}"/>`).join("");
+            o += `<path d="M34 34 Q60 6 86 34 Q60 28 34 34 Z" fill="${GOLD}"/><rect x="57.5" y="0" width="5" height="18" rx="2" fill="${GOLD}"/><circle cx="60" cy="0" r="3.5" fill="${GOLD}"/>`;
+            o += [28, 92].map((x) => `<path d="M${x} 70 V104" stroke="${GOLD}" stroke-width="2"/><circle cx="${x}" cy="84" r="2.6" fill="${GOLD}"/><circle cx="${x}" cy="96" r="2.6" fill="${GOLD}"/><circle cx="${x}" cy="106" r="3.4" fill="${GOLD}"/>`).join("");
+            o += BRAID(p, 31, -0.3) + BRAID(p, 89, 0.3);
+          }
+          return o;
+        }
+        function garment(id, p) {
+          let g = "";
+          if (p.outfit === "dress") {
+            const [y1, y2, y3] = p.yaka;
+            g = `<path d="M33 122 Q34 112 46 112 L74 112 Q86 112 87 122 L97 286 Q60 293 23 286 Z" fill="${p.body}"/>
+                 <rect x="49" y="113" width="22" height="86" rx="3" fill="${y1}"/>
+                 <rect x="53" y="113" width="14" height="86" fill="${y2}"/>
+                 <rect x="57" y="113" width="6" height="86" fill="${y3}"/>
+                 <path d="M60 136 l4 6 l-4 6 l-4 -6 Z M60 158 l4 6 l-4 6 l-4 -6 Z M60 180 l4 6 l-4 6 l-4 -6 Z" fill="${y1}"/>
+                 <path d="M46 112 Q60 120 74 112" stroke="${y1}" stroke-width="5" fill="none"/>
+                 <circle cx="60" cy="124" r="9" fill="${GOLD}"/><circle cx="60" cy="124" r="4" fill="#C8302B"/>
+                 <path d="M54 131 v6 M60 133 v7 M66 131 v6" stroke="${GOLD}" stroke-width="2"/>
+                 <path d="M24 274 Q60 283 96 274" stroke="${y1}" stroke-width="6" fill="none"/>
+                 <path d="M24 274 Q60 283 96 274" stroke="${y2}" stroke-width="2.2" stroke-dasharray="3 5" fill="none"/>`;
+          } else {
+            const robe = "M30 124 Q30 112 44 112 L76 112 Q90 112 90 124 L95 262 Q60 268 25 262 Z";
+            const stripes = p.stripes
+              ? `<g clip-path="url(#${id}-cl)" stroke="${p.stripes}" stroke-width="1.8" opacity="0.85">${[30, 37, 44, 51, 58, 65, 72, 79, 86, 93].map((x) => `<path d="M${x} 110 V270"/>`).join("")}</g>`
+              : "";
+            g = `<clipPath id="${id}-cl"><path d="${robe}"/></clipPath>
+                 <path d="${robe}" fill="${p.body}"/>${stripes}
+                 <path d="M48 112 L60 138 L72 112 Z" fill="#F6F1E7"/>
+                 <path d="M47 112 L72 186 L72 265" stroke="${p.trim}" stroke-width="6" fill="none"/>
+                 <path d="M73 112 L64 132" stroke="${p.trim}" stroke-width="5" fill="none"/>
+                 <path d="M26 258 Q60 265 94 258" stroke="${p.trim}" stroke-width="5" fill="none"/>
+                 <rect x="28" y="176" width="64" height="16" rx="3" fill="${p.sash}"/>
+                 <path d="M30 181 H90 M30 187 H90" stroke="${GOLD}" stroke-width="1.6" opacity="0.8"/>
+                 <path d="M38 190 L34 236 L42 236 L45 190 Z M47 190 L46 230 L53 230 L53 190 Z" fill="${p.sash}"/>
+                 <path d="M34 236 l1 5 M37 236 l0 6 M40 236 l-1 5 M46 230 l0 5 M49 230 l0 6 M52 230 l0 5" stroke="${GOLD}" stroke-width="1.6"/>`;
+          }
+          return `<g id="${id}-gar">${g}</g>`;
+        }
+        function face(id, mood, tears, ink) {
+          const o = (m) => (m === mood ? 1 : 0);
+          const st = `stroke="${ink}" stroke-width="3.6" stroke-linecap="round" fill="none"`;
+          return `<g id="${id}-face">
+            <g id="${id}-eyes"><circle cx="48" cy="82" r="3.9" fill="${ink}"/><circle cx="72" cy="82" r="3.9" fill="${ink}"/></g>
+            <circle id="${id}-ck1" class="ck" cx="40" cy="94" r="5.5" fill="#F07F73" opacity="${mood === "smile" ? 0.75 : 0}"/>
+            <circle id="${id}-ck2" class="ck" cx="80" cy="94" r="5.5" fill="#F07F73" opacity="${mood === "smile" ? 0.75 : 0}"/>
+            <path id="${id}-mN" class="mo" d="M52 97 Q60 99 68 97" ${st} opacity="${o("neutral")}"/>
+            <path id="${id}-mS" class="mo" d="M49 93 Q60 107 71 93" ${st} opacity="${o("smile")}"/>
+            <path id="${id}-mD" class="mo" d="M52 102 Q60 93 68 102" ${st} opacity="${o("sad")}"/>
+            <circle id="${id}-mO" class="mo" cx="60" cy="99" r="5" fill="${ink}" opacity="${o("wow")}"/>
+            <g id="${id}-tr" opacity="${tears ? 1 : 0}">
+              <path d="M45 89 Q41 96 45 100 Q49 96 45 89 Z" fill="#7CC6EE"/>
+              <path d="M75 89 Q71 96 75 100 Q79 96 75 89 Z" fill="#7CC6EE"/>
+            </g>
+          </g>`;
+        }
+        function person(id, k, o) {
+          const p = PEOPLE[k];
+          const cuffC = p.outfit === "dress" ? p.yaka[0] : p.trim;
+          const arm = (side) => {
+            const sx = side === "L" ? 36 : 84;
+            const hx = side === "L" ? 26 : 94;
+            const cane =
+              side === "R" && p.cane && o.cane !== false
+                ? `<line x1="${hx}" y1="214" x2="${hx + 4}" y2="300" stroke="#5A3A22" stroke-width="6" stroke-linecap="round"/><circle cx="${hx}" cy="212" r="5" fill="#E2B048"/>`
+                : "";
+            const cx1 = sx + (hx - sx) * 0.8, cy1 = 134 + 76 * 0.8;
+            const cuff = `<line x1="${cx1}" y1="${cy1}" x2="${hx}" y2="210" stroke="${cuffC}" stroke-width="16.5" stroke-linecap="round"/>`;
+            return `<g id="${id}-arm${side}">${cane}<line x1="${sx}" y1="134" x2="${hx}" y2="210" stroke="${p.arm}" stroke-width="16" stroke-linecap="round"/>${cuff}<circle cx="${hx}" cy="214" r="8.5" fill="${p.skin}"/><g id="${id}-hand${side}">${(o.props && o.props[side]) || ""}</g></g>`;
+          };
+          const leg = (side, x) =>
+            p.outfit === "dress"
+              ? `<g id="${id}-leg${side}"><rect x="${x}" y="228" width="14" height="66" rx="7" fill="${p.legs}"/><rect x="${x}" y="280" width="14" height="8" fill="${p.yaka[0]}"/><rect x="${x - 1}" y="288" width="16" height="12" rx="5" fill="${p.boot}"/></g>`
+              : `<g id="${id}-leg${side}"><rect x="${x}" y="228" width="14" height="60" rx="7" fill="${p.legs}"/><rect x="${x - 1.5}" y="262" width="17" height="38" rx="5" fill="${p.boot}"/><rect x="${x - 1.5}" y="262" width="17" height="5" rx="2" fill="#00000033"/></g>`;
+          return `<svg viewBox="-10 -10 140 320" aria-hidden="true"><g id="${id}-rig">
+            ${leg("L", 44)}${leg("R", 62)}
+            ${arm("L")}${arm("R")}
+            ${garment(id, p)}
+            <g id="${id}-head">${headBack(p)}<circle cx="60" cy="80" r="32" fill="${p.skin}"/>${headFront(p)}${face(id, o.mood || "neutral", o.tears, INK)}</g>
+          </g></svg>`;
+        }
+        function ghost(id) {
+          const d = `stroke="#FFF4E0" stroke-width="3.5" stroke-dasharray="9 7" fill="none" stroke-linecap="round"`;
+          const shape = (attrs) => `
+            <rect x="44" y="228" width="14" height="72" rx="7" ${attrs}/>
+            <rect x="62" y="228" width="14" height="72" rx="7" ${attrs}/>
+            <rect x="30" y="114" width="60" height="132" rx="28" ${attrs}/>
+            <circle cx="60" cy="80" r="32" ${attrs}/>`;
+          return `<svg viewBox="-10 -10 140 320" aria-hidden="true"><g id="${id}-rig">
+            <g id="${id}-armL"><line x1="36" y1="134" x2="26" y2="210" stroke="#FFF4E0" stroke-width="3.5" stroke-dasharray="9 7" stroke-linecap="round"/></g>
+            <g id="${id}-armR"><line x1="84" y1="134" x2="94" y2="210" stroke="#FFF4E0" stroke-width="3.5" stroke-dasharray="9 7" stroke-linecap="round"/></g>
+            <g id="${id}-outline">${shape(d)}</g>
+            <g id="${id}-fill" opacity="0">
+              <line x1="36" y1="134" x2="22" y2="206" stroke="#E5AE3A" stroke-width="16" stroke-linecap="round"/>
+              <line x1="84" y1="134" x2="98" y2="206" stroke="#E5AE3A" stroke-width="16" stroke-linecap="round"/>
+              ${shape('fill="#FFD166"')}
+              <circle cx="48" cy="82" r="3.9" fill="${INK}"/><circle cx="72" cy="82" r="3.9" fill="${INK}"/>
+              <path d="M49 93 Q60 107 71 93" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+            </g>
+          </g></svg>`;
+        }
+        /* mount: put a person in a .fig div. x = centre, floor = y of the feet, scale 1 = 300 px tall */
+        function mount(sel, k, o) {
+          o = o || {};
+          const el = document.querySelector(sel);
+          const s = o.scale || 1;
+          el.style.width = 140 * s + "px";
+          el.style.height = 320 * s + "px";
+          el.style.left = o.x - 70 * s + "px";
+          el.style.top = o.floor - 310 * s + "px";
+          el.innerHTML = k === "X" ? ghost(el.id) : person(el.id, k, o);
+          return el.id;
+        }
+        const ORIG = { L: "36 134", R: "84 134", legL: "51 228", legR: "69 228", rig: "60 300" };
+        const $ = (id, part) => "#" + id + (part ? "-" + part : "");
+
+        function arm(tl, id, side, t, deg, dur, ease) {
+          tl.to($(id, "arm" + side), { rotation: deg, svgOrigin: ORIG[side], duration: dur || 0.25, ease: ease || "power2.out" }, t);
+        }
+        function walk(tl, id, t, dur, toX, o) {
+          o = o || {};
+          const step = o.step || 0.2; // one stride
+          const n = Math.max(1, Math.round(dur / (step * 2)));
+          const d = dur / n;
+          tl.to($(id), { x: toX, duration: dur, ease: o.ease || "none" }, t);
+          const kf = (a) => ({ rotation: [0, a, 0, -a, 0], ease: "none" });
+          const sw = o.swing || 16;
+          tl.to($(id, "legL"), { keyframes: kf(sw), svgOrigin: ORIG.legL, duration: d, repeat: n - 1, ease: "none" }, t);
+          tl.to($(id, "legR"), { keyframes: kf(-sw), svgOrigin: ORIG.legR, duration: d, repeat: n - 1, ease: "none" }, t);
+          const busy = o.armsBusy || "";
+          if (busy !== "L" && busy !== "both")
+            tl.to($(id, "armL"), { keyframes: kf(-sw * 0.8), svgOrigin: ORIG.L, duration: d, repeat: n - 1, ease: "none" }, t);
+          if (busy !== "R" && busy !== "both")
+            tl.to($(id, "armR"), { keyframes: kf(sw * 0.8), svgOrigin: ORIG.R, duration: d, repeat: n - 1, ease: "none" }, t);
+          tl.to($(id, "rig"), { keyframes: { y: [0, -6, 0, -6, 0], ease: "none" }, duration: d, repeat: n - 1, ease: "none" }, t);
+        }
+        function mood(tl, id, t, m) {
+          const key = { neutral: "mN", smile: "mS", sad: "mD", wow: "mO" }[m];
+          tl.to($(id, "rig"), { scaleX: 1.04, scaleY: 0.95, svgOrigin: ORIG.rig, duration: 0.1, ease: "power2.in" }, t);
+          ["mN", "mS", "mD", "mO"].forEach((k) =>
+            tl.to($(id, k), { opacity: k === key ? 1 : 0, duration: 0.08, ease: "none" }, t + 0.08),
+          );
+          tl.to([$(id, "ck1"), $(id, "ck2")], { opacity: m === "smile" ? 0.75 : 0, duration: 0.15 }, t + 0.08);
+          if (m !== "sad") tl.to($(id, "tr"), { opacity: 0, duration: 0.15 }, t + 0.08);
+          tl.to($(id, "rig"), { scaleX: 0.98, scaleY: 1.04, svgOrigin: ORIG.rig, duration: 0.12, ease: "power2.out" }, t + 0.1);
+          tl.to($(id, "rig"), { scaleX: 1, scaleY: 1, svgOrigin: ORIG.rig, duration: 0.22, ease: "power2.inOut" }, t + 0.22);
+        }
+        function look(tl, id, t, dx, dy, dur) {
+          tl.to($(id, "face"), { x: dx, y: dy || 0, duration: dur || 0.2, ease: "power2.out" }, t);
+        }
+        function blink(tl, id, t) {
+          tl.to($(id, "eyes"), { keyframes: { scaleY: [1, 0.1, 1] }, svgOrigin: "60 82", duration: 0.16, ease: "none" }, t);
+        }
+        function jump(tl, id, t, h) {
+          const r = $(id, "rig");
+          tl.to(r, { scaleY: 0.88, scaleX: 1.07, svgOrigin: ORIG.rig, duration: 0.14, ease: "power2.in" }, t);
+          tl.to(r, { y: -h, scaleY: 1.07, scaleX: 0.95, svgOrigin: ORIG.rig, duration: 0.3, ease: "power2.out" }, t + 0.14);
+          tl.to(r, { y: 0, scaleY: 1, scaleX: 1, svgOrigin: ORIG.rig, duration: 0.26, ease: "power2.in" }, t + 0.44);
+          tl.to(r, { scaleY: 0.92, scaleX: 1.05, svgOrigin: ORIG.rig, duration: 0.08, ease: "power2.out" }, t + 0.7);
+          tl.to(r, { scaleY: 1, scaleX: 1, svgOrigin: ORIG.rig, duration: 0.2, ease: "power2.inOut" }, t + 0.78);
+        }
+        /* seated, front view: body drops, shins hide behind the seat */
+        function sitPose(id) {
+          gsap.set($(id, "rig"), { y: 24, svgOrigin: ORIG.rig });
+          gsap.set($(id, "legL"), { scaleY: 0.55, svgOrigin: ORIG.legL });
+          gsap.set($(id, "legR"), { scaleY: 0.55, svgOrigin: ORIG.legR });
+          gsap.set($(id, "gar"), { scaleY: 0.88, svgOrigin: "60 112" });
+        }
+        function sit(tl, id, t, dur) {
+          tl.to($(id, "rig"), { y: 24, svgOrigin: ORIG.rig, duration: dur || 0.3, ease: "power2.inOut" }, t);
+          tl.to($(id, "legL"), { scaleY: 0.55, svgOrigin: ORIG.legL, duration: dur || 0.3, ease: "power2.inOut" }, t);
+          tl.to($(id, "legR"), { scaleY: 0.55, svgOrigin: ORIG.legR, duration: dur || 0.3, ease: "power2.inOut" }, t);
+          tl.to($(id, "gar"), { scaleY: 0.88, svgOrigin: "60 112", duration: dur || 0.3, ease: "power2.inOut" }, t);
+        }
+        function stand(tl, id, t, dur) {
+          tl.to($(id, "rig"), { y: 0, svgOrigin: ORIG.rig, duration: dur || 0.3, ease: "power2.out" }, t);
+          tl.to($(id, "legL"), { scaleY: 1, svgOrigin: ORIG.legL, duration: dur || 0.3, ease: "power2.out" }, t);
+          tl.to($(id, "legR"), { scaleY: 1, svgOrigin: ORIG.legR, duration: dur || 0.3, ease: "power2.out" }, t);
+          tl.to($(id, "gar"), { scaleY: 1, svgOrigin: "60 112", duration: dur || 0.3, ease: "power2.out" }, t);
+        }
+        function crouch(tl, id, t, dur, amt) {
+          tl.to($(id, "rig"), { scaleY: amt, svgOrigin: ORIG.rig, duration: dur, ease: "power2.inOut" }, t);
+        }
+        function show(tl, sel, t, on, dur) {
+          tl.to(sel, { opacity: on ? 1 : 0, duration: dur || 0.06, ease: "none" }, t);
+        }
+        return { mount, arm, walk, mood, look, blink, jump, sit, sitPose, stand, crouch, show, ORIG };
+      })();
+    </script>
+    <script>
+      /* Ashgabat backdrop kit: white-marble towers with gold crowns, the TV tower and its eight-pointed star,
+         the Wedding Palace, the Alem wheel, gold lamp posts, fountains and the Kopetdag. Each returns SVG markup;
+         `base` is the y of the ground. Palettes: DAY, GOLDEN, NIGHT. */
+      window.ASH = (function () {
+        const DAY = { marble: "#F4F1EA", shade: "#D9D5CC", glass: "#9FBDD0", gold: "#E9B03B", hill: "#8FA9C9", hill2: "#B3C6DD" };
+        const GOLDEN = { marble: "#F6EBDC", shade: "#E0CDB5", glass: "#C9A98C", gold: "#E9A93B", hill: "#B98E8C", hill2: "#D9AE95" };
+        const NIGHT = { marble: "#3C4F78", shade: "#2F3F63", glass: "#FFD98A", gold: "#FFD166", hill: "#1E2B4A", hill2: "#26365A" };
+        function star8(cx, cy, r, fill, extra) {
+          const h = r * 0.707;
+          return `<g transform="translate(${cx} ${cy})" ${extra || ""}><rect x="${-h}" y="${-h}" width="${2 * h}" height="${2 * h}" fill="${fill}"/>` +
+            `<rect x="${-h}" y="${-h}" width="${2 * h}" height="${2 * h}" fill="${fill}" transform="rotate(45)"/>` +
+            `<circle r="${r * 0.42}" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="${r * 0.07}"/></g>`;
+        }
+        function mountains(base, P) {
+          return `<path d="M-20 ${base} L-20 ${base - 120} L90 ${base - 210} L190 ${base - 150} L320 ${base - 250} L430 ${base - 170} L560 ${base - 230} L700 ${base - 140} L820 ${base - 240} L950 ${base - 160} L1100 ${base - 220} L1100 ${base} Z" fill="${P.hill2}"/>` +
+            `<path d="M-20 ${base} L-20 ${base - 70} L120 ${base - 140} L260 ${base - 90} L400 ${base - 160} L540 ${base - 100} L690 ${base - 170} L840 ${base - 95} L980 ${base - 150} L1100 ${base - 90} L1100 ${base} Z" fill="${P.hill}"/>`;
+        }
+        /* a white-marble block; crown: dome | tiers | cornice */
+        function tower(x, w, h, base, P, crown) {
+          const top = base - h;
+          let o = `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${P.marble}"/>` +
+            `<rect x="${x + w * 0.78}" y="${top}" width="${w * 0.22}" height="${h}" fill="${P.shade}"/>`;
+          const cols = Math.max(2, Math.floor((w - 20) / 22));
+          const gap = (w - 20) / cols;
+          for (let r = top + 34; r < base - 30; r += 36)
+            for (let c = 0; c < cols; c++) o += `<rect x="${x + 10 + c * gap + gap * 0.25}" y="${r}" width="${gap * 0.5}" height="20" rx="${gap * 0.25}" fill="${P.glass}"/>`;
+          o += `<rect x="${x - 4}" y="${top - 8}" width="${w + 8}" height="10" fill="${P.gold}"/>`;
+          if (crown === "dome")
+            o += `<path d="M${x + w * 0.22} ${top - 8} A${w * 0.28} ${w * 0.3} 0 0 1 ${x + w * 0.78} ${top - 8} Z" fill="${P.gold}"/>` +
+              `<rect x="${x + w / 2 - 3}" y="${top - 8 - w * 0.3 - 26}" width="6" height="28" fill="${P.gold}"/>`;
+          if (crown === "tiers")
+            o += `<rect x="${x + w * 0.12}" y="${top - 34}" width="${w * 0.76}" height="26" fill="${P.marble}"/><rect x="${x + w * 0.08}" y="${top - 40}" width="${w * 0.84}" height="8" fill="${P.gold}"/>` +
+              `<rect x="${x + w * 0.28}" y="${top - 62}" width="${w * 0.44}" height="22" fill="${P.marble}"/><rect x="${x + w * 0.24}" y="${top - 68}" width="${w * 0.52}" height="7" fill="${P.gold}"/>`;
+          return o;
+        }
+        /* Ashgabat TV tower: a slim shaft carrying the eight-pointed star */
+        function tvTower(x, base, h, P) {
+          const top = base - h;
+          return `<path d="M${x - 22} ${base} L${x - 9} ${top + 40} L${x + 9} ${top + 40} L${x + 22} ${base} Z" fill="${P.marble}"/>` +
+            `<path d="M${x + 6} ${base} L${x + 4} ${top + 40} L${x + 9} ${top + 40} L${x + 22} ${base} Z" fill="${P.shade}"/>` +
+            `<rect x="${x - 3}" y="${top - 30}" width="6" height="72" fill="${P.gold}"/>` +
+            `<rect x="${x - 26}" y="${top + 120}" width="52" height="14" rx="4" fill="${P.gold}"/>` +
+            star8(x, top + 70, 54, P.gold) + star8(x, top + 70, 26, P.marble);
+        }
+        /* Wedding Palace: three stacked star tiers and a globe */
+        function wedding(x, base, P) {
+          let o = "";
+          [[230, 120], [170, 90], [118, 70]].reduce((y, [w, h]) => {
+            o += `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="${P.marble}"/>` +
+              `<rect x="${x + w * 0.28}" y="${y - h}" width="${w * 0.22}" height="${h}" fill="${P.shade}"/>` +
+              `<path d="M${x - w / 2 - 12} ${y - h} L${x - w / 2 + 10} ${y - h - 16} L${x + w / 2 - 10} ${y - h - 16} L${x + w / 2 + 12} ${y - h} Z" fill="${P.gold}"/>`;
+            for (let i = 0; i < Math.floor(w / 34); i++) o += `<path d="M${x - w / 2 + 14 + i * 34} ${y - 14} v-${h * 0.45} a8 8 0 0 1 16 0 v${h * 0.45} Z" fill="${P.glass}"/>`;
+            return y - h - 16;
+          }, base);
+          const gy = base - 120 - 16 - 90 - 16 - 70 - 16 - 52;
+          o += `<circle cx="${x}" cy="${gy}" r="52" fill="${P.marble}"/><circle cx="${x + 14}" cy="${gy}" r="38" fill="${P.shade}" opacity="0.5"/>` +
+            `<g stroke="${P.gold}" stroke-width="4" fill="none"><ellipse cx="${x}" cy="${gy}" rx="52" ry="18"/><ellipse cx="${x}" cy="${gy}" rx="20" ry="52"/><circle cx="${x}" cy="${gy}" r="52"/></g>` +
+            star8(x, gy - 70, 16, P.gold);
+          return o;
+        }
+        /* the Alem ferris wheel */
+        function wheel(cx, cy, r, P) {
+          let o = `<path d="M${cx - r * 0.6} ${cy + r + 40} L${cx} ${cy} L${cx + r * 0.6} ${cy + r + 40}" stroke="${P.shade}" stroke-width="10" fill="none"/>`;
+          o += `<circle cx="${cx}" cy="${cy}" r="${r}" stroke="${P.marble}" stroke-width="8" fill="none"/>`;
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI) / 6;
+            const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+            o += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="${P.marble}" stroke-width="3"/><circle cx="${px}" cy="${py}" r="9" fill="${P.gold}"/>`;
+          }
+          return o + star8(cx, cy, 20, P.gold);
+        }
+        /* gold lamp post with three lanterns */
+        function lamp(x, base, h, P) {
+          const t = base - h;
+          return `<rect x="${x - 4}" y="${t}" width="8" height="${h}" fill="${P.gold}"/><rect x="${x - 12}" y="${base - 16}" width="24" height="16" rx="3" fill="${P.gold}"/>` +
+            `<path d="M${x - 34} ${t + 18} Q${x} ${t - 6} ${x + 34} ${t + 18}" stroke="${P.gold}" stroke-width="5" fill="none"/>` +
+            `<circle cx="${x - 34}" cy="${t + 28}" r="11" fill="#FFF4D6"/><circle cx="${x + 34}" cy="${t + 28}" r="11" fill="#FFF4D6"/><circle cx="${x}" cy="${t - 8}" r="12" fill="#FFF4D6"/>`;
+        }
+        function fountain(cx, base, P) {
+          return `<g fill="none" stroke="#DDF3FB" stroke-width="6" stroke-linecap="round" opacity="0.9">` +
+            `<path d="M${cx} ${base - 50} Q${cx - 50} ${base - 170} ${cx - 100} ${base - 50}"/><path d="M${cx} ${base - 50} Q${cx + 50} ${base - 170} ${cx + 100} ${base - 50}"/>` +
+            `<path d="M${cx} ${base - 50} V${base - 190}"/></g>` +
+            `<ellipse cx="${cx}" cy="${base - 30}" rx="150" ry="22" fill="#BFE3F1"/>` +
+            `<path d="M${cx - 160} ${base - 32} H${cx + 160} V${base} H${cx - 160} Z" fill="${P.marble}"/><rect x="${cx - 166}" y="${base - 38}" width="332" height="10" fill="${P.gold}"/>`;
+        }
+        return { DAY, GOLDEN, NIGHT, star8, mountains, tower, tvTower, wedding, wheel, lamp, fountain };
+      })();
+    </script>
+    <style>
+      /* speech bubbles shared by every scene */
+      .bub {
+        position: absolute;
+        transform-origin: 50% 100%;
+      }
+      .bub-dots {
+        width: 120px;
+        height: 70px;
+      }
+      .bub-thx {
+        padding: 16px 30px;
+        border-radius: 34px;
+        background: #ffd166;
+        color: #1d1b26;
+        font-family: "Montserrat", sans-serif;
+        font-weight: 800;
+        font-size: 44px;
+        line-height: 1;
+        white-space: nowrap;
+        box-shadow: 0 8px 0 rgba(29, 27, 38, 0.18);
+      }
+      .bub-thx::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -16px;
+        margin-left: -14px;
+        border: 14px solid transparent;
+        border-top: 18px solid #ffd166;
+        border-bottom: 0;
+      }
+    </style>
+    <script>
+      /* the grey "…" bubble of someone nobody thanked */
+      window.DOTS =
+        '<svg viewBox="0 0 120 70" width="120" height="70" aria-hidden="true"><path d="M30 2 H90 A28 28 0 0 1 90 58 H66 L56 70 L52 58 H30 A28 28 0 0 1 30 2 Z" fill="#F4F1EA"/>' +
+        '<circle cx="38" cy="30" r="7" fill="#8C8A94"/><circle cx="60" cy="30" r="7" fill="#8C8A94"/><circle cx="82" cy="30" r="7" fill="#8C8A94"/></svg>';
+    </script>
+    <style>
+      /* bubble variants and the question counter shared by every scene */
+      .bub-white { background: #fff4e0; }
+      .bub-white::after { border-top-color: #fff4e0; }
+      .bub-red { background: #c8302b; color: #fff4e0; }
+      .bub-red::after { border-top-color: #c8302b; }
+      .cnt {
+        position: absolute;
+        left: 140px;
+        top: 296px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 30px 12px 26px;
+        border-radius: 46px;
+        background: rgba(29, 27, 38, 0.82);
+        border: 3px solid rgba(255, 244, 224, 0.25);
+        font-family: "Montserrat", sans-serif;
+        font-weight: 800;
+        color: #fff4e0;
+      }
+      .cnt-q { font-size: 38px; }
+      .cnt-x { font-size: 38px; color: #ffd166; }
+      .cnt-n { position: relative; width: 70px; height: 56px; font-size: 52px; line-height: 56px; color: #ffd166; }
+      .cnt-n span { position: absolute; left: 0; top: 0; opacity: 0; }
+    </style>
+    <script>
+      /* the park bench: backdrop, bench, a sparrow, hearts, the question counter */
+      window.PARK = (function () {
+        const A = window.ASH;
+        function backdrop(P) {
+          const tree = (x, y, r, c) => `<rect x="${x - 7}" y="${y}" width="14" height="${1010 - y}" fill="#7A4E2D"/><circle cx="${x}" cy="${y - r * 0.4}" r="${r}" fill="${c}"/><circle cx="${x - r * 0.6}" cy="${y}" r="${r * 0.7}" fill="${c}"/><circle cx="${x + r * 0.6}" cy="${y}" r="${r * 0.7}" fill="${c}"/>`;
+          return A.mountains(1000, P) + A.wheel(830, 560, 210, P) + A.tower(-30, 160, 340, 1010, P, "dome") +
+            tree(200, 800, 80, "#5E8C4A") + tree(980, 830, 70, "#4F7A3E") + A.lamp(110, 1010, 260, P) +
+            `<rect x="0" y="960" width="1080" height="50" fill="#6E9A4F"/>` +
+            // bench: backrest and seat (people sit in front of it)
+            `<rect x="330" y="780" width="460" height="28" rx="8" fill="#9A6034"/><rect x="330" y="822" width="460" height="28" rx="8" fill="#9A6034"/>` +
+            `<rect x="350" y="770" width="16" height="110" fill="#3B2A22"/><rect x="754" y="770" width="16" height="110" fill="#3B2A22"/>` +
+            `<rect x="316" y="876" width="488" height="24" rx="8" fill="#B8743F"/><rect x="316" y="896" width="488" height="6" fill="#7E4B27"/>` +
+            `<path d="M340 902 V1010 M780 902 V1010" stroke="#3B2A22" stroke-width="16"/><path d="M316 860 H350 M770 860 H804" stroke="#E9B03B" stroke-width="10" stroke-linecap="round"/>`;
+        }
+        function bird(id) {
+          return `<svg viewBox="0 0 70 56" width="70" height="56" aria-hidden="true">` +
+            `<path d="M18 30 L2 22 L6 38 Z" fill="#6B4428"/><ellipse cx="34" cy="32" rx="20" ry="14" fill="#8B5E3C"/><ellipse cx="38" cy="38" rx="13" ry="7" fill="#E8D2B0"/>` +
+            `<circle cx="52" cy="22" r="10" fill="#8B5E3C"/><path d="M45 16 Q52 10 60 16" stroke="#5A3A22" stroke-width="4" fill="none"/><circle cx="55" cy="20" r="2.4" fill="#1D1B26"/>` +
+            `<path d="M61 21 L70 23.5 L61 26 Z" fill="#E9B03B"/><path d="M30 45 V54 M38 45 V54" stroke="#E9B03B" stroke-width="2.5"/>` +
+            `<g id="${id}-w"><path d="M22 28 Q34 12 48 28 Q34 36 22 28 Z" fill="#6B4428"/></g></svg>`;
+        }
+        /* fly the bird in along a curve from off-screen and land it at (x, y) */
+        function land(tl, id, t, x, y, from) {
+          const f = from || [-120, -260];
+          tl.fromTo("#" + id, { x: x + f[0], y: y + f[1], opacity: 1 }, { keyframes: { x: [x + f[0], x + f[0] * 0.45, x], y: [y + f[1], y + f[1] * 0.2, y] }, duration: 0.9, ease: "power1.out" }, t);
+          tl.to("#" + id + "-w", { keyframes: { scaleY: [1, -1, 1] }, svgOrigin: "35 28", duration: 0.15, repeat: 5, ease: "none" }, t);
+        }
+        function hop(tl, id, t, x, y) {
+          tl.to("#" + id, { x: x, duration: 0.28, ease: "none" }, t);
+          tl.to("#" + id, { keyframes: { y: [y, y - 22, y] }, duration: 0.28, ease: "none" }, t);
+        }
+        function flyOff(tl, id, t) {
+          tl.to("#" + id, { x: -400, y: -560, duration: 0.8, ease: "power1.in" }, t);
+          tl.to("#" + id + "-w", { keyframes: { scaleY: [1, -1, 1] }, svgOrigin: "35 28", duration: 0.13, repeat: 5, ease: "none" }, t);
+        }
+        const heart = (id, c) => `<svg id="${id}" viewBox="-16 -16 32 36" width="64" height="72" aria-hidden="true" style="position:absolute;opacity:0"><path d="M0 -6 C0 -14 -14 -14 -14 -4 C-14 6 0 12 0 18 C0 12 14 6 14 -4 C14 -14 0 -14 0 -6 Z" fill="${c}"/></svg>`;
+        function counter(id, n) {
+          let spans = "";
+          for (let i = 1; i <= n; i++) spans += `<span>${i}</span>`;
+          return `<div id="${id}" class="cnt"><span class="cnt-q">“Ol näme?”</span><span class="cnt-x">×</span><span class="cnt-n">${spans}</span></div>`;
+        }
+        /* show number n (1-based) at t, hiding the previous one */
+        function tick(tl, id, t, n) {
+          const sp = "#" + id + " .cnt-n span:nth-child(";
+          if (n > 1) tl.to(sp + (n - 1) + ")", { opacity: 0, duration: 0.04, ease: "none" }, t);
+          tl.fromTo(sp + n + ")", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, t);
+          tl.fromTo("#" + id, { scale: 1.08 }, { scale: 1, duration: 0.2, ease: "power2.out" }, t);
+        }
+        return { backdrop, bird, land, hop, flyOff, heart, counter, tick };
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="47.3" data-width="1080" data-height="1920">
+      <div id="s1" data-composition-id="s1" data-composition-src="compositions/s1-bench.html"
+        data-start="0" data-duration="13.0" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index: 1"></div>
+      <div id="s2" data-composition-id="s2" data-composition-src="compositions/s2-diary.html"
+        data-start="13.0" data-duration="5.0" data-track-index="2" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index: 2"></div>
+      <div id="s3" data-composition-id="s3" data-composition-src="compositions/s3-flashback.html"
+        data-start="18.0" data-duration="9.5" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index: 1"></div>
+      <div id="s4" data-composition-id="s4" data-composition-src="compositions/s4-turn.html"
+        data-start="27.5" data-duration="15.5" data-track-index="2" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index: 2"></div>
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html"
+        data-start="0" data-duration="43.0" data-track-index="4" data-track-kind="captions"
+        data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <video id="miras-logo" class="clip" src="assets/miras-logo.mp4"
+        data-start="42.8" data-duration="4.5" data-track-index="5" data-has-audio="true" data-volume="1" playsinline
+        style="position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: contain; z-index: 6"></video>
+      <!-- "Quiet Wisdom" from 102.1 s: its quiet stretch (118-131) carries the flashback, and its lift at 132.1 lands on 30.0 s, the hug -->
+      <audio id="music" class="clip" src="assets/song-full.mp3"
+        data-start="0" data-duration="43.0" data-media-start="102.1" data-volume="0.9"
+        data-fade-in="0.6" data-fade-out="2.0" data-track-index="6"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
