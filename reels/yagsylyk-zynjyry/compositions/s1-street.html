@@ -8,14 +8,14 @@
     #s1-world {
       position: absolute;
       inset: 0;
-      background: #2f7f79;
+      background: linear-gradient(180deg, #1e5683 0%, #3a80b2 30%, #a7d2e6 53%);
     }
     #s1-city {
       position: absolute;
       left: 0;
-      top: 600px;
+      top: 0;
       width: 1080px;
-      height: 410px;
+      height: 1010px;
     }
     #s1-floor {
       position: absolute;
@@ -23,8 +23,8 @@
       top: 1010px;
       width: 1080px;
       height: 910px;
-      background: #24635f;
-      border-top: 14px solid #1e5450;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 178px, rgba(70, 60, 50, 0.1) 178px 182px), #d3ccbf;
+      border-top: 14px solid #b3ab9c;
     }
     #s1-wallet {
       position: absolute;
@@ -54,26 +54,7 @@
   </style>
   <div id="root" data-composition-id="s1" data-width="1080" data-height="1920">
     <div id="s1-world">
-      <svg id="s1-city" viewBox="0 0 1080 410" aria-hidden="true">
-        <rect x="-10" y="120" width="230" height="290" fill="#3e958e" />
-        <rect x="210" y="40" width="190" height="370" fill="#276b66" />
-        <rect x="400" y="150" width="250" height="260" fill="#3e958e" />
-        <rect x="640" y="70" width="200" height="340" fill="#276b66" />
-        <rect x="840" y="170" width="250" height="240" fill="#3e958e" />
-        <g fill="#ffe3a3">
-          <rect x="30" y="160" width="34" height="44" /><rect x="100" y="160" width="34" height="44" opacity="0.35" />
-          <rect x="30" y="240" width="34" height="44" opacity="0.35" /><rect x="100" y="240" width="34" height="44" />
-          <rect x="245" y="80" width="30" height="40" opacity="0.35" /><rect x="320" y="80" width="30" height="40" />
-          <rect x="245" y="160" width="30" height="40" /><rect x="320" y="160" width="30" height="40" opacity="0.35" />
-          <rect x="245" y="240" width="30" height="40" opacity="0.35" /><rect x="320" y="240" width="30" height="40" />
-          <rect x="440" y="190" width="40" height="46" /><rect x="530" y="190" width="40" height="46" opacity="0.35" />
-          <rect x="680" y="110" width="30" height="40" opacity="0.35" /><rect x="760" y="110" width="30" height="40" />
-          <rect x="680" y="190" width="30" height="40" /><rect x="760" y="190" width="30" height="40" opacity="0.35" />
-          <rect x="880" y="210" width="40" height="46" opacity="0.35" /><rect x="970" y="210" width="40" height="46" />
-        </g>
-        <rect x="870" y="150" width="10" height="260" fill="#1d1b26" />
-        <rect x="850" y="140" width="50" height="16" rx="8" fill="#1d1b26" />
-      </svg>
+      <svg id="s1-city" data-layout-allow-overflow viewBox="0 0 1080 1010" aria-hidden="true"></svg>
       <div id="s1-floor"></div>
       <div id="s1-wallet"></div>
       <div id="s1-b" class="fig"></div>
@@ -84,6 +65,14 @@
   <script>
     (function () {
       const F = window.FIG;
+      const A = window.ASH, P = A.DAY;
+      // Ashgabat morning: Kopetdag, white marble with gold crowns, the TV tower and its star, gold lamps
+      document.querySelector("#s1-city").innerHTML =
+        A.mountains(1000, P) +
+        A.tower(-20, 150, 330, 1010, P, "dome") + A.tower(140, 120, 270, 1010, P, "cornice") +
+        A.tower(380, 170, 360, 1010, P, "tiers") + A.tower(565, 130, 300, 1010, P, "dome") +
+        A.tower(715, 150, 380, 1010, P, "cornice") + A.tvTower(990, 1010, 800, P) +
+        A.lamp(270, 1010, 250, P) + A.lamp(650, 1010, 250, P);
       F.mount("#s1-b", "B", { x: 150, floor: 1010, scale: 1.25 });
       F.mount("#s1-a", "A", {
         x: 470,

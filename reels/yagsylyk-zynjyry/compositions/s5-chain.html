@@ -8,7 +8,14 @@
     #s5-world {
       position: absolute;
       inset: 0;
-      background: #2f7f79;
+      background: linear-gradient(180deg, #0e1830 0%, #1c2c52 25%, #34507f 43%);
+    }
+    #s5-sky {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 820px;
     }
     #s5-floor {
       position: absolute;
@@ -16,8 +23,8 @@
       top: 820px;
       width: 1080px;
       height: 1100px;
-      background: #24635f;
-      border-top: 12px solid #1e5450;
+      background: #1a2440;
+      border-top: 12px solid #e9b03b;
     }
     #s5-thread {
       position: absolute;
@@ -76,6 +83,7 @@
   </style>
   <div id="root" data-composition-id="s5" data-width="1080" data-height="1920">
     <div id="s5-world">
+      <svg id="s5-sky" data-layout-allow-overflow viewBox="0 0 1080 820" aria-hidden="true"></svg>
       <div id="s5-floor"></div>
       <div id="s5-a" class="fig s5-fig"></div>
       <div id="s5-b" class="fig s5-fig"></div>
@@ -105,6 +113,14 @@
   <script>
     (function () {
       const F = window.FIG;
+      const A = window.ASH, P = A.NIGHT;
+      const stars = [[80, 120], [210, 70], [340, 160], [470, 90], [600, 140], [720, 60], [850, 130], [520, 230], [140, 260], [300, 300]]
+        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#FFF4E0" opacity="0.7"/>`).join("");
+      document.querySelector("#s5-sky").innerHTML =
+        stars + A.mountains(800, P) +
+        A.tower(-20, 160, 250, 820, P, "dome") + A.tower(150, 130, 200, 820, P, "cornice") +
+        A.tower(300, 170, 270, 820, P, "tiers") + A.tower(490, 140, 210, 820, P, "dome") +
+        A.tower(650, 150, 240, 820, P, "cornice") + A.tvTower(975, 820, 560, P);
       const S = 0.7;
       const crew = [
         ["s5-a", "A", 190, S],

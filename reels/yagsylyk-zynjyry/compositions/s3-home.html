@@ -8,8 +8,15 @@
     #s3-world {
       position: absolute;
       inset: 0;
-      background: #d0664b;
+      background: linear-gradient(180deg, #2f73a3 0%, #5b9cc8 30%, #bfe0ee 53%);
       clip-path: circle(0px at 420px 800px);
+    }
+    #s3-sky {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1010px;
     }
     #s3-house {
       position: absolute;
@@ -24,30 +31,41 @@
       top: 1010px;
       width: 1080px;
       height: 910px;
-      background: #a84e39;
-      border-top: 14px solid #8e4130;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 118px, rgba(80, 40, 20, 0.14) 118px 122px), #c98d63;
+      border-top: 14px solid #a8704a;
     }
   </style>
   <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
     <div id="s3-world">
+      <svg id="s3-sky" data-layout-allow-overflow viewBox="0 0 1080 1010" aria-hidden="true"></svg>
       <svg id="s3-house" viewBox="0 0 1080 410" aria-hidden="true">
-        <!-- door and step -->
-        <rect x="335" y="40" width="170" height="330" rx="6" fill="#8e4130" />
-        <rect x="350" y="56" width="140" height="314" rx="4" fill="#6b2f22" />
-        <circle cx="470" cy="220" r="7" fill="#ffd166" />
-        <rect x="290" y="372" width="260" height="38" rx="4" fill="#8e4130" />
-        <!-- window -->
-        <rect x="660" y="60" width="200" height="150" rx="6" fill="#8e4130" />
-        <rect x="674" y="74" width="172" height="122" fill="#f6d38b" />
-        <rect x="756" y="74" width="8" height="122" fill="#8e4130" />
-        <rect x="674" y="131" width="172" height="8" fill="#8e4130" />
+        <!-- sandstone house front with a göl frieze -->
+        <rect x="250" y="-40" width="850" height="450" fill="#e2c08f" />
+        <rect x="250" y="-40" width="850" height="46" fill="#b8262e" />
+        <g id="s3-frieze"></g>
+        <rect x="250" y="6" width="850" height="8" fill="#e9b03b" />
+        <!-- carved wooden door under an arch -->
+        <path d="M325 370 V120 A95 95 0 0 1 515 120 V370 Z" fill="#c9a06c" />
+        <path d="M350 370 V128 A70 70 0 0 1 490 128 V370 Z" fill="#7a4a2a" />
+        <path d="M420 60 V370" stroke="#5e381f" stroke-width="5" />
+        <g fill="#e9b03b"><path d="M385 170 l14 22 l-14 22 l-14 -22 Z" /><path d="M455 170 l14 22 l-14 22 l-14 -22 Z" /><path d="M385 270 l14 22 l-14 22 l-14 -22 Z" /><path d="M455 270 l14 22 l-14 22 l-14 -22 Z" /></g>
+        <circle cx="408" cy="236" r="6" fill="#ffd166" /><circle cx="432" cy="236" r="6" fill="#ffd166" />
+        <rect x="290" y="372" width="260" height="38" rx="4" fill="#b58a5c" />
+        <!-- window, blue glass in a gold frame -->
+        <rect x="660" y="60" width="200" height="150" rx="6" fill="#e9b03b" />
+        <rect x="672" y="72" width="176" height="126" fill="#8fb8d0" />
+        <rect x="756" y="72" width="8" height="126" fill="#e9b03b" />
+        <rect x="672" y="131" width="176" height="8" fill="#e9b03b" />
+        <path d="M640 210 H880 V222 H640 Z" fill="#b58a5c" />
         <!-- crate -->
         <rect x="660" y="368" width="130" height="42" rx="6" fill="#7a4b2a" />
         <rect x="660" y="368" width="130" height="12" rx="4" fill="#9a6438" />
-        <!-- plant -->
-        <path d="M120 410 L132 330 H198 L210 410 Z" fill="#8e4130" />
-        <ellipse cx="150" cy="310" rx="26" ry="44" fill="#3fa36b" />
-        <ellipse cx="185" cy="300" rx="22" ry="52" fill="#318654" />
+        <!-- tamdyr, the clay bread oven -->
+        <path d="M60 410 V330 Q60 250 140 250 Q220 250 220 330 V410 Z" fill="#c99b6d" />
+        <path d="M60 340 Q60 250 140 250 Q220 250 220 340" stroke="#a97a4e" stroke-width="6" fill="none" />
+        <ellipse cx="140" cy="262" rx="34" ry="10" fill="#4a2c1a" />
+        <path d="M110 410 V350 A30 30 0 0 1 170 350 V410 Z" fill="#4a2c1a" />
+        <path d="M118 410 V356 A22 22 0 0 1 162 356 V410 Z" fill="#e2763a" opacity="0.8" />
       </svg>
       <div id="s3-floor"></div>
       <div id="s3-d" class="fig"></div>
@@ -57,6 +75,14 @@
   <script>
     (function () {
       const F = window.FIG;
+      const A = window.ASH, P = A.DAY;
+      document.querySelector("#s3-sky").innerHTML =
+        A.mountains(800, P) + A.tower(10, 150, 330, 800, P, "dome") + A.tvTower(170, 800, 560, P);
+      // göl motifs along the frieze
+      document.querySelector("#s3-frieze").innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const x = 290 + i * 70;
+        return `<path d="M${x} -17 l16 -14 l16 14 l-16 14 Z" fill="#E9B03B"/><path d="M${x + 9} -17 l7 -6 l7 6 l-7 6 Z" fill="#1D1B26"/>`;
+      }).join("");
       const BREAD = '<circle id="s3-c-bread" cx="94" cy="206" r="19" fill="#D9A25F" stroke="#B07A3C" stroke-width="3" opacity="0"/>';
       const HALF_R = (id) => `<path id="${id}" d="M94 187 A19 19 0 0 1 94 225 Z" fill="#D9A25F" stroke="#B07A3C" stroke-width="3" opacity="0"/>`;
       const HALF_L = (id) => `<path id="${id}" d="M26 187 A19 19 0 0 0 26 225 Z" fill="#D9A25F" stroke="#B07A3C" stroke-width="3" opacity="0"/>`;
