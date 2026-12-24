@@ -1,0 +1,122 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s2-world {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #2a6c9c 0%, #4b8fbf 30%, #b0d8ea 53%);
+    }
+    #s2-city {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1010px;
+    }
+    #s2-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 1080px;
+      height: 910px;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 178px, rgba(70, 60, 50, 0.1) 178px 182px), #d3ccbf;
+      border-top: 14px solid #b3ab9c;
+    }
+    #s2-table {
+      position: absolute;
+      left: 420px;
+      top: 860px;
+      width: 200px;
+      height: 150px;
+    }
+    .bub-white {
+      background: #fff4e0;
+    }
+    .bub-white::after {
+      border-top-color: #fff4e0;
+    }
+    #s2-inv {
+      font-size: 40px;
+      top: 560px;
+    }
+    #s2-no {
+      font-size: 40px;
+      line-height: 1.12;
+      text-align: center;
+      top: 498px;
+    }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-world">
+      <svg id="s2-city" data-layout-allow-overflow viewBox="0 0 1080 1010" aria-hidden="true"></svg>
+      <div id="s2-floor"></div>
+      <div id="s2-d" class="fig"></div>
+      <svg id="s2-table" viewBox="0 0 200 150" aria-hidden="true">
+        <!-- tea table: a blue-and-white teapot and two käse -->
+        <rect x="0" y="40" width="200" height="14" rx="6" fill="#F4F1EA" /><rect x="92" y="54" width="16" height="96" fill="#E9B03B" />
+        <rect x="60" y="140" width="80" height="10" rx="4" fill="#E9B03B" />
+        <path d="M70 40 Q70 6 100 6 Q130 6 130 40 Z" fill="#F6F1E7" /><path d="M78 28 H122" stroke="#2F6FD6" stroke-width="5" />
+        <path d="M130 22 Q148 14 150 2" stroke="#F6F1E7" stroke-width="6" fill="none" stroke-linecap="round" /><circle cx="100" cy="4" r="5" fill="#2F6FD6" />
+        <path d="M18 40 Q18 24 34 24 H44 Q50 40 50 40 Z" fill="#F6F1E7" /><path d="M150 40 Q150 24 166 24 H176 Q182 40 182 40 Z" fill="#F6F1E7" />
+        <path d="M20 31 H48 M152 31 H180" stroke="#2F6FD6" stroke-width="3" />
+        <path d="M34 18 q4 -8 0 -14 M166 18 q4 -8 0 -14" stroke="#FFFFFF" stroke-width="3" fill="none" opacity="0.8" />
+      </svg>
+      <div id="s2-a" class="fig"></div>
+      <div id="s2-inv" class="bub bub-thx bub-white">Gel, çaý içeli!</div>
+      <div id="s2-no" class="bub bub-thx">Bagyşla,<br />men söz berdim!</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const A = window.ASH, P = A.DAY;
+      // a tea table on a marble terrace
+      document.querySelector("#s2-city").innerHTML =
+        A.mountains(1000, P) + A.tower(-20, 170, 330, 1010, P, "tiers") + A.tower(500, 150, 300, 1010, P, "cornice") + A.tower(800, 170, 360, 1010, P, "dome") +
+        `<rect x="150" y="700" width="560" height="20" fill="#E9B03B"/><path d="M150 720 H710 L680 760 H180 Z" fill="#B3262C"/>` +
+        `<path d="M180 760 l20 0 l-10 14 Z M260 760 l20 0 l-10 14 Z M340 760 l20 0 l-10 14 Z M420 760 l20 0 l-10 14 Z M500 760 l20 0 l-10 14 Z M580 760 l20 0 l-10 14 Z M660 760 l20 0 l-10 14 Z" fill="#B3262C"/>` +
+        `<rect x="170" y="720" width="12" height="290" fill="#E9B03B"/><rect x="680" y="720" width="12" height="290" fill="#E9B03B"/>` +
+        `<rect x="250" y="905" width="140" height="14" rx="5" fill="#A8703F"/><rect x="262" y="919" width="10" height="91" fill="#E9B03B"/><rect x="368" y="919" width="10" height="91" fill="#E9B03B"/>`;
+
+      F.mount("#s2-d", "D", { x: 320, floor: 1010, scale: 1.25, mood: "smile" });
+      F.mount("#s2-a", "A", { x: 700, floor: 1010, scale: 1.25, mood: "neutral" });
+      F.sitPose("s2-d");
+      gsap.set("#s2-a", { x: -990 });
+      gsap.set("#s2-inv", { left: 320, xPercent: -50, scale: 0, opacity: 0 });
+      gsap.set("#s2-no", { left: 660, xPercent: -50, scale: 0, opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s2-world", { x: 520, filter: "blur(14px)" }, { x: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, 0);
+
+      // in the afternoon she passes a friend at tea
+      F.walk(tl, "s2-a", 0.2, 1.7, 0, { step: 0.2 });
+      F.look(tl, "s2-d", 0.8, 6, 0);
+      tl.to("#s2-d-armR", { keyframes: { rotation: [0, -150, -125, -150, -125, -150, 0] }, svgOrigin: F.ORIG.R, duration: 1.0, ease: "none" }, 1.0);
+      tl.to("#s2-inv", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.2)" }, 1.2);
+      F.look(tl, "s2-a", 1.9, -7, 0);
+      F.mood(tl, "s2-a", 2.0, "smile");
+
+      // a glance at the time
+      F.look(tl, "s2-a", 2.6, -4, -8, 0.25);
+      tl.to("#s2-inv", { opacity: 0, y: -16, duration: 0.2, ease: "power1.in" }, 3.3);
+      tl.to("#s2-a-face", { keyframes: { x: [-4, -10, 4, -10, 4, -4] }, duration: 0.6, ease: "none" }, 3.3);
+
+      // no: she gave her word
+      tl.to("#s2-no", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.2)" }, 3.6);
+      F.look(tl, "s2-a", 3.95, -7, 0);
+      tl.to("#s2-d-face", { keyframes: { y: [0, 5, 0, 5, 0] }, duration: 0.6, ease: "none" }, 4.3);
+      tl.to("#s2-no", { opacity: 0, y: -16, duration: 0.2, ease: "power1.in" }, 5.6);
+      tl.to("#s2-a-armL", { keyframes: { rotation: [0, 150, 125, 150, 0] }, svgOrigin: F.ORIG.L, duration: 0.6, ease: "none" }, 5.3);
+      F.walk(tl, "s2-a", 5.9, 1.0, 560, { step: 0.18 });
+      F.look(tl, "s2-d", 6.0, 8, 0);
+
+      tl.to("#s2-world", { x: -520, filter: "blur(14px)", duration: 0.4, ease: "power2.in" }, 7.1);
+
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

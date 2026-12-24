@@ -1,0 +1,69 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    .cap {
+      position: absolute;
+      left: 190px;
+      width: 620px;
+      bottom: 680px;
+      text-align: center;
+      overflow: visible;
+      font-family: "Inter", sans-serif;
+      font-weight: 600;
+      font-size: 46px;
+      line-height: 1.5;
+      color: var(--cream);
+    }
+    .cap-line {
+      background: rgba(29, 27, 38, 0.84);
+      padding: 6px 14px;
+      border-radius: 6px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .w {
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap1" class="cap clip" data-start="3.4" data-duration="2.6" data-track-index="0">
+      <span class="cap-line"><span class="w">Ol</span> <span class="w">jigisine</span> <span class="w">söz</span> <span class="w">berdi.</span></span>
+    </div>
+    <div id="cap2" class="cap clip" data-start="7.6" data-duration="2.6" data-track-index="0">
+      <span class="cap-line"><span class="w">Dosty</span> <span class="w">ony</span> <span class="w">çaý</span> <span class="w">içmäge</span> <span class="w">çagyrdy.</span></span>
+    </div>
+    <div id="cap3" class="cap clip" data-start="15.0" data-duration="2.6" data-track-index="0">
+      <span class="cap-line"><span class="w">Ol</span> <span class="w">awtobusa</span> <span class="w">ýetişmedi.</span></span>
+    </div>
+    <div id="cap4" class="cap clip" data-start="17.9" data-duration="2.0" data-track-index="0">
+      <span class="cap-line"><span class="w">Ýöne</span> <span class="w">yza</span> <span class="w">dolanmady.</span></span>
+    </div>
+    <div id="cap5" class="cap clip" data-start="21.0" data-duration="2.9" data-track-index="0">
+      <span class="cap-line"><span class="w">Ýagyş</span> <span class="w">ýagýardy.</span> <span class="w">Ol</span> <span class="w">ylgady.</span></span>
+    </div>
+    <div id="cap6" class="cap clip" data-start="24.3" data-duration="2.8" data-track-index="0">
+      <span class="cap-line"><span class="w">Wagt</span> <span class="w">az</span> <span class="w">galypdy.</span></span>
+    </div>
+    <div id="cap7" class="cap clip" data-start="28.0" data-duration="2.3" data-track-index="0">
+      <span class="cap-line"><span class="w">Jigisi</span> <span class="w">boş</span> <span class="w">oturgyja</span> <span class="w">seredýärdi.</span></span>
+    </div>
+    <div id="cap8" class="cap clip" data-start="32.4" data-duration="3.0" data-track-index="0">
+      <span class="cap-line"><span class="w">Ol</span> <span class="w">sözünde</span> <span class="w">durdy.</span></span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      document.querySelectorAll(".cap").forEach((cap) => {
+        const start = parseFloat(cap.dataset.start);
+        cap.querySelectorAll(".w").forEach((w, i) => {
+          tl.fromTo(w, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, start + 0.08 + i * 0.13);
+        });
+      });
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>

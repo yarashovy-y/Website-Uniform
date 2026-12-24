@@ -1,0 +1,99 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s3-world {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #3c6a92 0%, #6f98bb 30%, #c9d9e4 53%);
+    }
+    #s3-city {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1010px;
+    }
+    #s3-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 1080px;
+      height: 910px;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 178px, rgba(70, 60, 50, 0.1) 178px 182px), #c9c3b8;
+      border-top: 14px solid #a9a296;
+    }
+    #s3-bus {
+      position: absolute;
+      left: 470px;
+      top: 760px;
+      width: 560px;
+      height: 260px;
+      overflow: visible;
+    }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
+    <div id="s3-world">
+      <svg id="s3-city" data-layout-allow-overflow viewBox="0 0 1080 1010" aria-hidden="true"></svg>
+      <div id="s3-floor"></div>
+      <svg id="s3-bus" viewBox="0 0 560 260" aria-hidden="true">
+        <!-- a white Ashgabat city bus -->
+        <g id="s3-puff" fill="#B9BEC6" opacity="0"><circle cx="-20" cy="220" r="16" /><circle cx="-46" cy="206" r="20" /><circle cx="-80" cy="214" r="14" /></g>
+        <rect x="0" y="10" width="550" height="210" rx="26" fill="#F7F5F0" />
+        <rect x="0" y="150" width="550" height="16" fill="#E9B03B" />
+        <rect x="18" y="34" width="514" height="90" rx="10" fill="#7FA6C2" />
+        <path d="M120 34 V124 M220 34 V124 M320 34 V124 M420 34 V124" stroke="#F7F5F0" stroke-width="8" />
+        <rect x="430" y="40" width="80" height="170" rx="6" fill="#5F87A6" opacity="0.6" />
+        <circle cx="110" cy="222" r="34" fill="#1D1B26" /><circle cx="110" cy="222" r="13" fill="#9A9AA4" />
+        <circle cx="440" cy="222" r="34" fill="#1D1B26" /><circle cx="440" cy="222" r="13" fill="#9A9AA4" />
+      </svg>
+      <div id="s3-a" class="fig"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const A = window.ASH, P = A.DAY;
+      // the bus stop, late afternoon
+      document.querySelector("#s3-city").innerHTML =
+        A.mountains(1000, P) + A.tower(-20, 160, 330, 1010, P, "dome") + A.tower(160, 140, 280, 1010, P, "cornice") + A.tvTower(980, 1010, 760, P) +
+        `<rect x="372" y="690" width="12" height="320" fill="#23324a"/><circle cx="378" cy="680" r="44" fill="#23324a"/><circle cx="378" cy="680" r="36" fill="#ffd166"/>` +
+        `<rect x="356" y="660" width="44" height="34" rx="7" fill="#23324a"/><rect x="362" y="666" width="14" height="11" rx="2" fill="#ffd166"/><rect x="380" y="666" width="14" height="11" rx="2" fill="#ffd166"/>`;
+
+      F.mount("#s3-a", "A", { x: 560, floor: 1010, scale: 1.25, mood: "neutral" });
+      gsap.set("#s3-a", { x: -820 });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s3-world", { x: 520, filter: "blur(14px)" }, { x: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, 0);
+
+      // the bus pulls away just as she runs up
+      F.walk(tl, "s3-a", 0.4, 1.5, 0, { step: 0.13, swing: 24, ease: "power1.out" });
+      tl.to("#s3-puff", { opacity: 1, duration: 0.2, ease: "none" }, 0.8);
+      tl.to("#s3-puff", { x: -60, opacity: 0, duration: 1.0, ease: "power1.out" }, 1.0);
+      tl.to("#s3-bus", { x: 900, duration: 1.6, ease: "power2.in" }, 0.9);
+      F.arm(tl, "s3-a", "R", 1.75, -120, 0.2);
+      F.mood(tl, "s3-a", 1.8, "wow");
+      F.look(tl, "s3-a", 1.8, 8, 0);
+
+      // too late
+      F.arm(tl, "s3-a", "R", 2.3, 0, 0.3);
+      F.mood(tl, "s3-a", 2.35, "sad");
+      F.crouch(tl, "s3-a", 2.8, 0.3, 0.95);
+      F.look(tl, "s3-a", 2.9, -4, -8, 0.25);
+      F.blink(tl, "s3-a", 3.4);
+
+      // she doesn't turn back: she runs
+      F.crouch(tl, "s3-a", 3.7, 0.2, 1);
+      F.look(tl, "s3-a", 3.7, 8, 0, 0.2);
+      F.mood(tl, "s3-a", 3.8, "neutral");
+      F.walk(tl, "s3-a", 4.4, 1.1, 640, { step: 0.12, swing: 26, ease: "power1.in" });
+
+      tl.to("#s3-world", { x: -520, filter: "blur(14px)", duration: 0.4, ease: "power2.in" }, 5.6);
+
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

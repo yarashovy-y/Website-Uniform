@@ -1,0 +1,113 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s1-world {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #1e5683 0%, #3a80b2 30%, #a7d2e6 53%);
+    }
+    #s1-house {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1010px;
+    }
+    #s1-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 1080px;
+      height: 910px;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 118px, rgba(80, 40, 20, 0.14) 118px 122px), #c98d63;
+      border-top: 14px solid #a8704a;
+    }
+    #s1-hook {
+      position: absolute;
+      left: 140px;
+      top: 300px;
+      width: 760px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 74px;
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: var(--cream);
+    }
+    #s1-hook .gold {
+      color: var(--gold);
+    }
+    #s1-say {
+      font-size: 40px;
+      top: 548px;
+    }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920">
+    <div id="s1-world">
+      <svg id="s1-house" data-layout-allow-overflow viewBox="0 0 1080 1010" aria-hidden="true"></svg>
+      <div id="s1-floor"></div>
+      <div id="s1-a" class="fig"></div>
+      <div id="s1-e" class="fig"></div>
+      <div id="s1-say" class="bub bub-thx">Sagat bäşde gelerin!</div>
+    </div>
+    <div id="s1-hook">Söz bermek aňsat.<br />Ýöne sözüňde<br /><span class="gold">durmak?</span></div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const A = window.ASH, P = A.DAY;
+      const gol = (x) => `<path d="M${x} 583 l16 -14 l16 14 l-16 14 Z" fill="#E9B03B"/><path d="M${x + 9} 583 l7 -6 l7 6 l-7 6 Z" fill="#1D1B26"/>`;
+      // morning at home: the sandstone house, its carved door, the tamdyr in the yard
+      document.querySelector("#s1-house").innerHTML =
+        A.mountains(1000, P) + A.tower(10, 150, 330, 1000, P, "dome") + A.tvTower(980, 1000, 620, P) +
+        `<rect x="250" y="560" width="660" height="450" fill="#e2c08f"/><rect x="250" y="560" width="660" height="46" fill="#b8262e"/>` +
+        Array.from({ length: 9 }, (_, i) => gol(290 + i * 70)).join("") + `<rect x="250" y="606" width="660" height="8" fill="#e9b03b"/>` +
+        `<path d="M315 1010 V760 A95 95 0 0 1 505 760 V1010 Z" fill="#c9a06c"/><path d="M340 1010 V768 A70 70 0 0 1 480 768 V1010 Z" fill="#7a4a2a"/>` +
+        `<path d="M410 700 V1010" stroke="#5e381f" stroke-width="5"/><g fill="#e9b03b"><path d="M375 810 l14 22 l-14 22 l-14 -22 Z"/><path d="M445 810 l14 22 l-14 22 l-14 -22 Z"/></g>` +
+        `<rect x="640" y="660" width="200" height="150" rx="6" fill="#e9b03b"/><rect x="652" y="672" width="176" height="126" fill="#8fb8d0"/>` +
+        `<path d="M60 1010 V930 Q60 850 140 850 Q220 850 220 930 V1010 Z" fill="#c99b6d"/><path d="M110 1010 V950 A30 30 0 0 1 170 950 V1010 Z" fill="#4a2c1a"/>`;
+
+      // the concert flyer: a dutar and the time
+      const FLYER = `<g id="s1-e-fly" transform="rotate(-20 94 214)"><rect x="72" y="168" width="48" height="62" rx="4" fill="#FFF4E0" stroke="#E9B03B" stroke-width="3"/>` +
+        `<ellipse cx="88" cy="202" rx="9" ry="12" fill="#A0622D"/><rect x="86" y="176" width="4" height="22" fill="#7A4A28" transform="rotate(25 88 190)"/>` +
+        `<text data-layout-ignore x="105" y="222" font-family="Montserrat, sans-serif" font-weight="800" font-size="11" fill="#B3262C" text-anchor="middle">17:00</text></g>`;
+      F.mount("#s1-a", "A", { x: 620, floor: 1010, scale: 1.25, mood: "smile" });
+      F.mount("#s1-e", "E", { x: 420, floor: 1010, scale: 0.8, mood: "neutral", props: { R: FLYER } });
+      gsap.set("#s1-say", { left: 620, xPercent: -50, scale: 0, opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // her little brother shows her the flyer for his concert
+      F.arm(tl, "s1-e", "R", 0.6, -70, 0.3);
+      F.look(tl, "s1-e", 0.6, 6, -4);
+      F.look(tl, "s1-a", 1.0, -6, 5);
+      F.crouch(tl, "s1-a", 1.2, 0.3, 0.88);
+      F.mood(tl, "s1-a", 1.8, "wow");
+      F.mood(tl, "s1-a", 2.15, "smile");
+
+      // and she promises
+      tl.to("#s1-say", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.2)" }, 2.4);
+      tl.to("#s1-hook", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, 2.8);
+      F.arm(tl, "s1-e", "R", 2.9, 0, 0.25);
+      F.mood(tl, "s1-e", 2.95, "smile");
+      F.jump(tl, "s1-e", 3.15, 30);
+      F.jump(tl, "s1-e", 4.05, 22);
+      tl.to("#s1-say", { opacity: 0, y: -16, duration: 0.2, ease: "power1.in" }, 4.3);
+
+      // off to her day; he waves
+      F.crouch(tl, "s1-a", 4.3, 0.25, 1);
+      F.look(tl, "s1-a", 4.5, 0, 0);
+      F.walk(tl, "s1-a", 4.8, 1.1, 620, { step: 0.2 });
+      tl.to("#s1-e-armR", { keyframes: { rotation: [0, -150, -125, -150, -125, -150, 0] }, svgOrigin: F.ORIG.R, duration: 1.0, ease: "none" }, 4.9);
+      F.look(tl, "s1-e", 4.9, 8, 0);
+
+      tl.to("#s1-world", { x: -520, filter: "blur(14px)", duration: 0.4, ease: "power2.in" }, 6.1);
+
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

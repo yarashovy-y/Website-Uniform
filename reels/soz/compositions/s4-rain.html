@@ -1,0 +1,121 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s4-world {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #2b3650 0%, #4b5a76 30%, #7f8ea6 53%);
+    }
+    #s4-back {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 3240px;
+      height: 1010px;
+    }
+    #s4-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 3240px;
+      height: 910px;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 178px, rgba(255, 255, 255, 0.08) 178px 182px), #4a5266;
+      border-top: 14px solid #3a4154;
+    }
+    #s4-rain {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 3;
+    }
+    #s4-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      z-index: 4;
+    }
+    #s4-splash {
+      position: absolute;
+      left: 440px;
+      top: 960px;
+      width: 200px;
+      height: 70px;
+      z-index: 3;
+      overflow: visible;
+    }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-world">
+      <div id="s4-pan" data-layout-allow-overflow style="position: absolute; left: 0; top: 0; width: 3240px; height: 1920px">
+        <svg id="s4-back" data-layout-allow-overflow viewBox="0 0 3240 1010" aria-hidden="true"></svg>
+        <div id="s4-floor"></div>
+      </div>
+      <div id="s4-a" class="fig"></div>
+      <svg id="s4-splash" viewBox="0 0 200 70" aria-hidden="true">
+        <g id="s4-sp" fill="none" stroke="#C9DCEB" stroke-width="5" stroke-linecap="round" opacity="0">
+          <path d="M70 60 Q50 30 34 36" /><path d="M130 60 Q150 30 166 36" /><path d="M100 56 V24" />
+        </g>
+      </svg>
+      <svg id="s4-rain" viewBox="0 0 1080 1920" aria-hidden="true">
+        <g id="s4-drops" stroke="#C9DCEB" stroke-width="3" stroke-linecap="round" opacity="0.55"></g>
+      </svg>
+    </div>
+    <div id="s4-flash"></div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const A = window.ASH;
+      // the city under rain clouds: greyed marble, a long avenue to run along
+      const RAIN = { marble: "#B8BFCC", shade: "#9AA2B2", glass: "#6F7E96", gold: "#B9954A", hill: "#5B6880", hill2: "#6E7B92" };
+      let back = [0, 1, 2].map((i) => `<g transform="translate(${i * 1080} 0)">${A.mountains(1000, RAIN)}</g>`).join("");
+      [[40, 150, 320, "dome"], [260, 170, 380, "tiers"], [520, 140, 300, "cornice"], [760, 160, 360, "dome"], [1000, 170, 330, "tiers"],
+       [1240, 150, 380, "cornice"], [1480, 160, 300, "dome"], [1720, 170, 360, "tiers"], [1960, 150, 320, "cornice"], [2200, 160, 380, "dome"],
+       [2440, 170, 300, "tiers"], [2680, 150, 360, "cornice"], [2920, 160, 330, "dome"]]
+        .forEach(([x, w, h, c]) => (back += A.tower(x, w, h, 1010, RAIN, c)));
+      [200, 700, 1200, 1700, 2200, 2700].forEach((x) => (back += A.lamp(x, 1010, 250, RAIN)));
+      back += `<g fill="#2b3650" opacity="0.9"><ellipse cx="300" cy="120" rx="320" ry="90"/><ellipse cx="900" cy="80" rx="380" ry="100"/><ellipse cx="1600" cy="130" rx="360" ry="90"/><ellipse cx="2300" cy="90" rx="400" ry="100"/><ellipse cx="2950" cy="120" rx="320" ry="90"/></g>`;
+      document.querySelector("#s4-back").innerHTML = back;
+      // rain: slanted streaks on a fixed lattice, scrolled down in a loop
+      let drops = "";
+      for (let r = 0; r < 12; r++) for (let c = 0; c < 9; c++) {
+        const x = c * 130 + (r % 2) * 65 + ((r * 37) % 50);
+        const y = r * 180 - 200 + ((c * 53) % 90);
+        drops += `<line x1="${x}" y1="${y}" x2="${x - 14}" y2="${y + 46}"/>`;
+      }
+      document.querySelector("#s4-drops").innerHTML = drops;
+
+      F.mount("#s4-a", "A", { x: 540, floor: 1010, scale: 1.25, mood: "neutral" });
+      gsap.set("#s4-a", { x: -760 });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s4-world", { x: 520, filter: "blur(14px)" }, { x: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, 0);
+      tl.fromTo("#s4-drops", { y: -180 }, { y: 0, duration: 0.3, repeat: 24, ease: "none" }, 0);
+
+      // she runs through the rain; the avenue streams past
+      F.walk(tl, "s4-a", 0.1, 0.9, 0, { step: 0.12, swing: 26 });
+      F.walk(tl, "s4-a", 1.0, 6.0, 0, { step: 0.12, swing: 26 });
+      tl.to("#s4-pan", { x: -2160, duration: 6.6, ease: "none" }, 0.6);
+      tl.to("#s4-sp", { keyframes: { opacity: [0, 1, 0], scale: [0.6, 1.1, 1.2] }, svgOrigin: "100 60", duration: 0.48, repeat: 12, ease: "none" }, 1.0);
+      F.look(tl, "s4-a", 1.2, 6, -2);
+
+      // thunder
+      tl.to("#s4-flash", { keyframes: { opacity: [0, 0.7, 0, 0.45, 0] }, duration: 0.45, ease: "none" }, 2.2);
+      F.mood(tl, "s4-a", 2.3, "wow");
+      F.mood(tl, "s4-a", 2.9, "neutral");
+      F.look(tl, "s4-a", 4.2, -2, -8, 0.25);
+      F.look(tl, "s4-a", 4.8, 6, 0, 0.25);
+
+      tl.to(["#s4-world"], { x: -520, filter: "blur(14px)", duration: 0.4, ease: "power2.in" }, 7.1);
+
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>
