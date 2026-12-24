@@ -43,80 +43,99 @@
          A figure is drawn in a 140×320 box (viewBox -10 -10 140 320); its feet stand at y 300. */
       window.FIG = (function () {
         const INK = "#1D1B26";
-        /* Turkmen national dress. outfit: dress (köýnek with embroidered ýaka and hem), don (men's striped robe, white shirt, guşak),
-           shirt (boy's white shirt). head: scarfY (young woman's ýaglyk), telpek, scarfE (elder's white headscarf), braids (tahýa and two plaits), tahya. */
-        const TRIM = "#F2C14E";
+        /* Turkmen national dress, drawn from the user's reference photos.
+           don: a man's wrap robe with trimmed edges, white shirt at the neck, a guşak sash with hanging ends, trousers and boots.
+           dress: a long köýnek with an embroidered ýaka panel, a gold brooch, an embroidered hem and balak cuffs.
+           head: telpek (shaggy sheepskin hat), scarf (married woman's floral headscarf), boruk (girl's tall headdress, with plaits). */
+        const GOLD = "#F2C14E";
         const PEOPLE = {
-          A: { outfit: "dress", body: "#C8372D", arm: "#AE2C24", skin: "#E9B58C", hair: "#3B2A20", legs: "#3A2A22", head: "scarfY", scarf: "#F2C14E", dots: "#C8372D" },
-          B: { outfit: "don", body: "#7E2433", arm: "#6A1C2A", skin: "#C98E64", hair: "#1E1E1E", legs: "#25222B", head: "telpek", hat: "#F4F0E6", shade: "#D5CEBF" },
-          C: { outfit: "dress", body: "#5E3B78", arm: "#4D2F63", skin: "#E2B08E", hair: "#CFCAC0", legs: "#2A2230", head: "scarfE", scarf: "#F7F4EE", shade: "#DCD6CB", cane: true },
-          D: { outfit: "dress", body: "#23885A", arm: "#1C7049", skin: "#8D5A3B", hair: "#2E1C12", legs: "#24343A", head: "braids", cap: "#B8262E" },
-          E: { outfit: "shirt", body: "#F6F1E7", arm: "#E6DFD0", skin: "#F0C29E", hair: "#2A1A12", legs: "#2B2633", head: "tahya", cap: "#C8372D" },
+          A: { outfit: "dress", body: "#1F2F6B", arm: "#1A285C", skin: "#E8B48E", hair: "#22160F", legs: "#1F2F6B", boot: "#3A2A22",
+               head: "scarf", scarf: "#C8302B", tail: "#3E8EE0", yaka: ["#3E8EE0", "#F6F1E7", "#C8302B"] },
+          B: { outfit: "don", body: "#9A6B45", arm: "#875C3A", trim: "#B3262C", sash: "#B3262C", skin: "#D49A6E", hair: "#1E1E1E",
+               legs: "#2A2A2E", boot: "#6B4226", head: "telpek", hat: "#F4F0E6", shade: "#D6CDBB", beard: "short" },
+          C: { outfit: "don", body: "#9E2328", arm: "#861D22", trim: "#E2B048", stripes: "#E2B048", sash: "#5B3A2A", skin: "#D9A27C", hair: "#E8E4DC",
+               legs: "#2E2A26", boot: "#7A4A28", head: "telpek", hat: "#3B2618", shade: "#24160D", beard: "white", cane: true },
+          D: { outfit: "dress", body: "#C62828", arm: "#AA2020", skin: "#E4AE87", hair: "#1E140E", legs: "#C62828", boot: "#6E1A1A",
+               head: "boruk", cap: "#B71C1C", yaka: [GOLD, "#1D1B26", GOLD] },
+          E: { outfit: "don", body: "#C8302B", arm: "#AE2824", trim: GOLD, stripes: "#7A1515", sash: "#8E1B1B", skin: "#EDBE96", hair: "#1E140E",
+               legs: "#1D1B26", boot: "#1D1B26", head: "telpek", hat: "#F4F0E6", shade: "#D6CDBB" },
         };
-        const CAP = (c) =>
-          `<path d="M27 80 A33 33 0 0 1 93 80 Q82 63 60 64 Q38 63 27 80 Z" fill="${c}"/>`;
-        const TAHYA = (c) =>
-          `<path d="M33 67 Q35 41 60 40 Q85 41 87 67 Q60 58 33 67 Z" fill="${c}"/>
-           <path d="M37 62 Q60 54 83 62" stroke="#F6F1E7" stroke-width="3" stroke-dasharray="2 5" fill="none" stroke-linecap="round"/>
-           <path d="M60 42 V57 M47 46 L50 58 M73 46 L70 58" stroke="#F6F1E7" stroke-width="2" opacity="0.75"/>
-           <circle cx="60" cy="40" r="3.5" fill="${TRIM}"/>`;
-        /* behind the face: the hanging part of a headscarf */
+        const BRAID = (p, x, dx) =>
+          [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<ellipse cx="${x + dx * i}" cy="${100 + i * 14}" rx="6" ry="8.5" fill="${p.hair}"/>`).join("") +
+          `<path d="M${x + dx * 7 - 4} 204 L${x + dx * 7 + 4} 204 L${x + dx * 7 + 6} 218 L${x + dx * 7 - 6} 218 Z" fill="${GOLD}"/>`;
+        /* behind the face */
         function headBack(p) {
-          if (p.head === "scarfE")
-            return `<path d="M24 76 Q22 38 60 36 Q98 38 96 76 L106 150 Q60 162 14 150 Z" fill="${p.scarf}"/>
-                    <path d="M18 146 Q60 157 102 146" stroke="${p.shade}" stroke-width="4" fill="none"/>`;
-          if (p.head === "scarfY")
-            return `<path d="M25 76 Q24 40 60 38 Q96 40 95 76 L101 124 Q60 133 19 124 Z" fill="${p.scarf}"/>
-                    <path d="M23 118 Q60 127 97 118" stroke="${p.dots}" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>`;
+          if (p.head === "scarf")
+            return `<path d="M84 90 Q100 110 106 150 L92 156 Q86 122 74 100 Z" fill="${p.tail}"/>
+                    <path d="M36 90 Q22 112 20 140 L32 144 Q36 118 46 100 Z" fill="${p.tail}"/>`;
           return "";
         }
-        /* over the face's top: hats, scarf fronts, plaits */
+        /* over the face's top: hats, beards, scarves, headdresses, plaits */
         function headFront(p) {
-          if (p.head === "telpek")
-            return `<rect x="28" y="68" width="7" height="20" rx="3" fill="${p.hair}"/><rect x="85" y="68" width="7" height="20" rx="3" fill="${p.hair}"/>
-                    <path d="M22 73 C18 40 30 15 60 13 C90 15 102 40 98 73 Q60 62 22 73 Z" fill="${p.hat}"/>
-                    <g stroke="${p.shade}" stroke-width="3" fill="none" stroke-linecap="round">
-                      <path d="M34 34 q5 -6 10 0"/><path d="M54 24 q5 -6 10 0"/><path d="M74 33 q5 -6 10 0"/>
-                      <path d="M28 54 q5 -6 10 0"/><path d="M47 45 q5 -6 10 0"/><path d="M66 46 q5 -6 10 0"/><path d="M84 55 q5 -6 10 0"/>
-                    </g>
-                    <path d="M23 71 Q60 61 97 71" stroke="${p.shade}" stroke-width="4" fill="none"/>`;
-          if (p.head === "scarfE" || p.head === "scarfY")
-            return `<path d="M33 74 Q60 58 87 74 Q60 66 33 74 Z" fill="${p.hair}"/>
-                    <path d="M27 88 Q25 44 60 43 Q95 44 93 88 Q90 63 60 61 Q30 63 27 88 Z" fill="${p.scarf}"/>
-                    <path d="M28 84 Q31 64 60 62 Q89 64 92 84" stroke="${p.head === "scarfE" ? p.shade : p.dots}" stroke-width="3"
-                      ${p.head === "scarfY" ? 'stroke-dasharray="2 6" stroke-linecap="round"' : ""} fill="none"/>`;
-          if (p.head === "braids") {
-            const plait = (x, dx) =>
-              [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<ellipse cx="${x + dx * i}" cy="${100 + i * 14}" rx="6" ry="8.5" fill="${p.hair}"/>`).join("") +
-              `<path d="M${x + dx * 7 - 4} 204 L${x + dx * 7 + 4} 204 L${x + dx * 7 + 6} 218 L${x + dx * 7 - 6} 218 Z" fill="${TRIM}"/>`;
-            return CAP(p.hair) + TAHYA(p.cap) + plait(31, -0.3) + plait(89, 0.3);
+          let o = "";
+          if (p.beard === "short")
+            o += `<path d="M29 86 Q31 120 60 124 Q89 120 91 86 Q88 104 75 109 Q60 113 45 109 Q32 104 29 86 Z" fill="${p.hair}"/>
+                  <path d="M47 92 Q60 86 73 92 Q60 90 47 92 Z" fill="${p.hair}"/>`;
+          if (p.beard === "white")
+            o += `<path d="M27 84 Q26 142 60 154 Q94 142 93 84 Q90 104 76 107 Q60 111 44 107 Q30 104 27 84 Z" fill="${p.hair}"/>
+                  <path d="M42 94 Q60 84 78 94 Q60 91 42 94 Z" fill="${p.hair}"/>`;
+          if (p.head === "telpek") {
+            o += `<rect x="28" y="70" width="7" height="18" rx="3" fill="${p.beard === "white" ? p.hair : "#1E1E1E"}"/><rect x="85" y="70" width="7" height="18" rx="3" fill="${p.beard === "white" ? p.hair : "#1E1E1E"}"/>`;
+            o += `<path d="M18 74 C12 32 34 6 60 6 C86 6 108 32 102 74 Q60 64 18 74 Z" fill="${p.hat}"/>`;
+            const rim = [[19, 60], [16, 44], [22, 28], [33, 16], [47, 9], [60, 7], [73, 9], [87, 16], [98, 28], [104, 44], [101, 60]];
+            o += rim.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${p.hat}"/>`).join("");
+            o += [24, 34, 44, 54, 64, 74, 84, 94].map((x, i) => `<circle cx="${x + 1}" cy="${71 - (i === 0 || i === 7 ? 0 : 2)}" r="6.5" fill="${p.hat}"/>`).join("");
+            o += `<g stroke="${p.shade}" stroke-width="2.6" fill="none" stroke-linecap="round">` +
+              [[32, 30], [50, 20], [68, 20], [84, 30], [26, 48], [42, 42], [58, 36], [74, 42], [90, 48], [34, 60], [52, 54], [68, 54], [84, 60]]
+                .map(([x, y]) => `<path d="M${x} ${y} q4 -6 8 0 q-1 5 -5 4"/>`).join("") + `</g>`;
           }
-          if (p.head === "tahya") return CAP(p.hair) + TAHYA(p.cap);
-          return "";
+          if (p.head === "scarf")
+            o += `<path d="M30 84 Q32 63 60 62 Q88 63 90 84 Q80 70 60 70 Q40 70 30 84 Z" fill="${p.hair}"/>
+                  <path d="M26 86 Q24 40 60 39 Q96 40 94 86 Q90 61 60 59 Q30 61 26 86 Z" fill="${p.scarf}"/>
+                  <path d="M27 82 Q31 62 60 60 Q89 62 93 82" stroke="${p.tail}" stroke-width="3.5" fill="none"/>` +
+              [[44, 48, "#F2C14E"], [60, 44, "#3E8EE0"], [76, 48, "#F2C14E"], [34, 64, "#3E8EE0"], [86, 64, "#3E8EE0"], [52, 54, "#7CC36E"], [68, 54, "#7CC36E"]]
+                .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#FFF4E0"/>`).join("");
+          if (p.head === "boruk") {
+            o += `<path d="M30 84 Q32 63 60 62 Q88 63 90 84 Q80 70 60 70 Q40 70 30 84 Z" fill="${p.hair}"/>`;
+            o += `<path d="M30 70 L33 30 Q60 24 87 30 L90 70 Q60 63 30 70 Z" fill="${p.cap}"/>`;
+            o += [36, 44, 52, 60, 68, 76, 84].map((x) => `<circle cx="${x}" cy="64" r="3.6" fill="${GOLD}"/>`).join("");
+            o += [40, 50, 60, 70, 80].map((x) => `<circle cx="${x}" cy="46" r="4.2" fill="${GOLD}"/><circle cx="${x}" cy="46" r="1.6" fill="${p.cap}"/>`).join("");
+            o += `<path d="M34 34 Q60 6 86 34 Q60 28 34 34 Z" fill="${GOLD}"/><rect x="57.5" y="0" width="5" height="18" rx="2" fill="${GOLD}"/><circle cx="60" cy="0" r="3.5" fill="${GOLD}"/>`;
+            o += [28, 92].map((x) => `<path d="M${x} 70 V104" stroke="${GOLD}" stroke-width="2"/><circle cx="${x}" cy="84" r="2.6" fill="${GOLD}"/><circle cx="${x}" cy="96" r="2.6" fill="${GOLD}"/><circle cx="${x}" cy="106" r="3.4" fill="${GOLD}"/>`).join("");
+            o += BRAID(p, 31, -0.3) + BRAID(p, 89, 0.3);
+          }
+          return o;
         }
         function garment(id, p) {
           let g = "";
-          if (p.outfit === "dress")
-            g = `<path d="M33 122 Q34 112 46 112 L74 112 Q86 112 87 122 L98 288 Q60 296 22 288 Z" fill="${p.body}"/>
-                 <path d="M48 113 Q60 125 72 113" stroke="${TRIM}" stroke-width="4" fill="none"/>
-                 <rect x="56" y="119" width="8" height="58" rx="2" fill="${TRIM}"/>
-                 <path d="M60 126 l2.6 5 l-2.6 5 l-2.6 -5 Z M60 142 l2.6 5 l-2.6 5 l-2.6 -5 Z M60 158 l2.6 5 l-2.6 5 l-2.6 -5 Z" fill="${p.body}"/>
-                 <path d="M24 275 Q60 284 96 275" stroke="${TRIM}" stroke-width="6" fill="none"/>
-                 <path d="M24 275 Q60 284 96 275" stroke="${p.arm}" stroke-width="2.4" stroke-dasharray="3 5" fill="none"/>`;
-          else if (p.outfit === "don")
-            g = `<path d="M30 124 Q30 112 44 112 L76 112 Q90 112 90 124 L94 268 Q60 274 26 268 Z" fill="${p.body}"/>
-                 <g stroke="${TRIM}" stroke-width="2" opacity="0.8"><path d="M38 116 L35 268 M47 113 L46 271 M73 113 L74 271 M82 116 L85 268"/></g>
-                 <g stroke="#1D1B26" stroke-width="1.6" opacity="0.45"><path d="M42 114 L40 270 M78 114 L80 270"/></g>
-                 <path d="M47 112 L60 152 L73 112 Z" fill="#F6F1E7"/>
-                 <path d="M47 112 L60 152 L73 112" stroke="${TRIM}" stroke-width="3" fill="none"/>
-                 <path d="M60 152 V270" stroke="${p.arm}" stroke-width="3"/>
-                 <rect x="29" y="178" width="62" height="13" rx="3" fill="#F6F1E7"/>
-                 <path d="M31 184.5 H89" stroke="${p.body}" stroke-width="2" stroke-dasharray="4 4"/>`;
-          else
-            g = `<rect x="30" y="114" width="60" height="132" rx="28" fill="${p.body}"/>
-                 <rect x="56" y="118" width="8" height="40" rx="2" fill="${p.cap}"/>
-                 <path d="M60 124 l2.4 4.5 l-2.4 4.5 l-2.4 -4.5 Z M60 140 l2.4 4.5 l-2.4 4.5 l-2.4 -4.5 Z" fill="${p.body}"/>
-                 <rect x="30" y="196" width="60" height="11" rx="3" fill="${p.cap}"/>`;
+          if (p.outfit === "dress") {
+            const [y1, y2, y3] = p.yaka;
+            g = `<path d="M33 122 Q34 112 46 112 L74 112 Q86 112 87 122 L97 286 Q60 293 23 286 Z" fill="${p.body}"/>
+                 <rect x="49" y="113" width="22" height="86" rx="3" fill="${y1}"/>
+                 <rect x="53" y="113" width="14" height="86" fill="${y2}"/>
+                 <rect x="57" y="113" width="6" height="86" fill="${y3}"/>
+                 <path d="M60 136 l4 6 l-4 6 l-4 -6 Z M60 158 l4 6 l-4 6 l-4 -6 Z M60 180 l4 6 l-4 6 l-4 -6 Z" fill="${y1}"/>
+                 <path d="M46 112 Q60 120 74 112" stroke="${y1}" stroke-width="5" fill="none"/>
+                 <circle cx="60" cy="124" r="9" fill="${GOLD}"/><circle cx="60" cy="124" r="4" fill="#C8302B"/>
+                 <path d="M54 131 v6 M60 133 v7 M66 131 v6" stroke="${GOLD}" stroke-width="2"/>
+                 <path d="M24 274 Q60 283 96 274" stroke="${y1}" stroke-width="6" fill="none"/>
+                 <path d="M24 274 Q60 283 96 274" stroke="${y2}" stroke-width="2.2" stroke-dasharray="3 5" fill="none"/>`;
+          } else {
+            const robe = "M30 124 Q30 112 44 112 L76 112 Q90 112 90 124 L95 262 Q60 268 25 262 Z";
+            const stripes = p.stripes
+              ? `<g clip-path="url(#${id}-cl)" stroke="${p.stripes}" stroke-width="1.8" opacity="0.85">${[30, 37, 44, 51, 58, 65, 72, 79, 86, 93].map((x) => `<path d="M${x} 110 V270"/>`).join("")}</g>`
+              : "";
+            g = `<clipPath id="${id}-cl"><path d="${robe}"/></clipPath>
+                 <path d="${robe}" fill="${p.body}"/>${stripes}
+                 <path d="M48 112 L60 138 L72 112 Z" fill="#F6F1E7"/>
+                 <path d="M47 112 L72 186 L72 265" stroke="${p.trim}" stroke-width="6" fill="none"/>
+                 <path d="M73 112 L64 132" stroke="${p.trim}" stroke-width="5" fill="none"/>
+                 <path d="M26 258 Q60 265 94 258" stroke="${p.trim}" stroke-width="5" fill="none"/>
+                 <rect x="28" y="176" width="64" height="16" rx="3" fill="${p.sash}"/>
+                 <path d="M30 181 H90 M30 187 H90" stroke="${GOLD}" stroke-width="1.6" opacity="0.8"/>
+                 <path d="M38 190 L34 236 L42 236 L45 190 Z M47 190 L46 230 L53 230 L53 190 Z" fill="${p.sash}"/>
+                 <path d="M34 236 l1 5 M37 236 l0 6 M40 236 l-1 5 M46 230 l0 5 M49 230 l0 6 M52 230 l0 5" stroke="${GOLD}" stroke-width="1.6"/>`;
+          }
           return `<g id="${id}-gar">${g}</g>`;
         }
         function face(id, mood, tears, ink) {
@@ -138,20 +157,24 @@
         }
         function person(id, k, o) {
           const p = PEOPLE[k];
+          const cuffC = p.outfit === "dress" ? p.yaka[0] : p.trim;
           const arm = (side) => {
             const sx = side === "L" ? 36 : 84;
             const hx = side === "L" ? 26 : 94;
             const cane =
               side === "R" && p.cane && o.cane !== false
-                ? `<line x1="${hx}" y1="214" x2="${hx + 4}" y2="300" stroke="#5A3A22" stroke-width="6" stroke-linecap="round"/>`
+                ? `<line x1="${hx}" y1="214" x2="${hx + 4}" y2="300" stroke="#5A3A22" stroke-width="6" stroke-linecap="round"/><circle cx="${hx}" cy="212" r="5" fill="#E2B048"/>`
                 : "";
             const cx1 = sx + (hx - sx) * 0.8, cy1 = 134 + 76 * 0.8;
-            const cuff = `<line x1="${cx1}" y1="${cy1}" x2="${hx}" y2="210" stroke="${p.outfit === "shirt" ? p.cap : TRIM}" stroke-width="16.5" stroke-linecap="round"/>`;
+            const cuff = `<line x1="${cx1}" y1="${cy1}" x2="${hx}" y2="210" stroke="${cuffC}" stroke-width="16.5" stroke-linecap="round"/>`;
             return `<g id="${id}-arm${side}">${cane}<line x1="${sx}" y1="134" x2="${hx}" y2="210" stroke="${p.arm}" stroke-width="16" stroke-linecap="round"/>${cuff}<circle cx="${hx}" cy="214" r="8.5" fill="${p.skin}"/><g id="${id}-hand${side}">${(o.props && o.props[side]) || ""}</g></g>`;
           };
+          const leg = (side, x) =>
+            p.outfit === "dress"
+              ? `<g id="${id}-leg${side}"><rect x="${x}" y="228" width="14" height="66" rx="7" fill="${p.legs}"/><rect x="${x}" y="280" width="14" height="8" fill="${p.yaka[0]}"/><rect x="${x - 1}" y="288" width="16" height="12" rx="5" fill="${p.boot}"/></g>`
+              : `<g id="${id}-leg${side}"><rect x="${x}" y="228" width="14" height="60" rx="7" fill="${p.legs}"/><rect x="${x - 1.5}" y="262" width="17" height="38" rx="5" fill="${p.boot}"/><rect x="${x - 1.5}" y="262" width="17" height="5" rx="2" fill="#00000033"/></g>`;
           return `<svg viewBox="-10 -10 140 320" aria-hidden="true"><g id="${id}-rig">
-            <rect id="${id}-legL" x="44" y="228" width="14" height="72" rx="7" fill="${p.legs}"/>
-            <rect id="${id}-legR" x="62" y="228" width="14" height="72" rx="7" fill="${p.legs}"/>
+            ${leg("L", 44)}${leg("R", 62)}
             ${arm("L")}${arm("R")}
             ${garment(id, p)}
             <g id="${id}-head">${headBack(p)}<circle cx="60" cy="80" r="32" fill="${p.skin}"/>${headFront(p)}${face(id, o.mood || "neutral", o.tears, INK)}</g>

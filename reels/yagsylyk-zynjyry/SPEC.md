@@ -15,7 +15,9 @@ Transitions: whip (street→stop), iris from the elder (stop→home), cut on exi
 
 - End card: at 42.35 s a cream circle opens from the golden "Sen!" figure onto the MIRAS logo animation (assets/miras-logo.mp4, its own sound kept), 42.8–47.3 s.
 - Music: "Quiet Wisdom" (user-supplied, assets/song-full.mp3) from 30.62 s for 43 s; its lift (song 59–61.5 s) lands on the golden thread at 28–31 s; 0.3 s fade-in, 2 s fade-out ending under the iris before the logo sound. Mix measured -15.9 LUFS, -3 dBTP.
-- Turkmen national dress (index.html `FIG`): A red köýnek with embroidered ýaka and a gold ýaglyk; B white telpek, striped don, guşak;
-  C violet dress and white headscarf; D green köýnek, tahýa and plaits; E white shirt and red tahýa.
+- Turkmen national dress (index.html `FIG`), drawn from the user's reference photos: A dark blue köýnek with an embroidered ýaka,
+  gold brooch and a red floral headscarf with blue cloth; B tan don with red trim, red guşak, white telpek, short beard, boots;
+  C (the elder, now a man) red striped don with gold trim, dark telpek, white beard, cane; D red köýnek, tall börük with gold
+  coins and pendants, two plaits; E (the boy) small red striped don, white telpek.
 - Ashgabat backdrops (index.html `ASH`): white marble with gold crowns, the TV tower's eight-pointed star, the Wedding Palace,
   the Alem wheel, gold lamps, a marble fountain, the Kopetdag; day → golden hour → night.
