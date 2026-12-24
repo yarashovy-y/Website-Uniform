@@ -1,0 +1,176 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #1d1b26;
+    }
+    #s4-world {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #1e5683 0%, #3a80b2 30%, #a7d2e6 53%);
+    }
+    #s4-city {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1010px;
+    }
+    #s4-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 1080px;
+      height: 910px;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 178px, rgba(70, 60, 50, 0.1) 178px 182px), #d3ccbf;
+      border-top: 14px solid #b3ab9c;
+    }
+    #s4-leaves {
+      position: absolute;
+      left: 0;
+      top: 960px;
+      width: 1080px;
+      height: 60px;
+      overflow: visible;
+    }
+    #s4-dim {
+      position: absolute;
+      inset: 0;
+      background: #1d1b26;
+      opacity: 0;
+    }
+    #s4-title {
+      position: absolute;
+      left: 140px;
+      top: 640px;
+      width: 800px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 92px;
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      color: var(--cream);
+    }
+    #s4-title .ln {
+      display: block;
+    }
+    #s4-title .gold {
+      color: var(--gold);
+    }
+    #s4-rew {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+    #s4-streaks {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #s4-rew-label {
+      position: absolute;
+      left: 140px;
+      top: 700px;
+      width: 800px;
+      text-align: center;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 84px;
+      color: var(--cream);
+    }
+    #s4-rew-icon {
+      display: block;
+      margin: 0 auto 30px;
+      width: 180px;
+      height: 110px;
+    }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-world">
+      <svg id="s4-city" data-layout-allow-overflow viewBox="0 0 1080 1010" aria-hidden="true"></svg>
+      <div id="s4-floor"></div>
+      <svg id="s4-leaves" data-layout-allow-overflow viewBox="0 0 1080 60" aria-hidden="true">
+        <g id="s4-lv">
+          <ellipse cx="380" cy="44" rx="10" ry="5" fill="#E9A93B" transform="rotate(20 380 44)" />
+          <ellipse cx="420" cy="48" rx="9" ry="5" fill="#C8682B" transform="rotate(-30 420 48)" />
+          <ellipse cx="455" cy="42" rx="10" ry="5" fill="#8AA33E" transform="rotate(50 455 42)" />
+          <ellipse cx="400" cy="38" rx="8" ry="4" fill="#E9A93B" transform="rotate(-10 400 38)" />
+        </g>
+      </svg>
+      <div id="s4-c" class="fig"></div>
+      <div id="s4-d" class="fig"></div>
+      <div id="s4-dots" class="bub bub-dots"></div>
+    </div>
+    <div id="s4-dim"></div>
+    <div id="s4-title"><span class="ln">Sen bolsa</span><span class="ln gold">hiç zat diýmediň.</span></div>
+    <div id="s4-rew">
+      <svg id="s4-streaks" viewBox="0 0 1080 1920" aria-hidden="true">
+        <g id="s4-st" stroke="#FFF4E0" stroke-linecap="round" opacity="0.35">
+          <line x1="100" y1="260" x2="520" y2="260" stroke-width="6" /><line x1="600" y1="420" x2="1000" y2="420" stroke-width="4" />
+          <line x1="40" y1="560" x2="380" y2="560" stroke-width="8" /><line x1="500" y1="1080" x2="960" y2="1080" stroke-width="5" />
+          <line x1="120" y1="1240" x2="560" y2="1240" stroke-width="7" /><line x1="640" y1="1400" x2="1040" y2="1400" stroke-width="4" />
+          <line x1="60" y1="1560" x2="420" y2="1560" stroke-width="6" /><line x1="560" y1="1700" x2="980" y2="1700" stroke-width="5" />
+        </g>
+      </svg>
+      <div id="s4-rew-label">
+        <svg id="s4-rew-icon" viewBox="0 0 180 110" aria-hidden="true">
+          <path d="M88 10 L10 55 L88 100 Z" fill="#FFD166" /><path d="M170 10 L92 55 L170 100 Z" fill="#FFD166" />
+        </svg>
+        Ýene bir gezek…
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const A = window.ASH, P = A.DAY;
+      document.querySelector("#s4-city").innerHTML =
+        A.mountains(1000, P) + A.tower(-20, 150, 300, 1010, P, "cornice") + A.tower(150, 170, 380, 1010, P, "tiers") +
+        A.tower(700, 140, 320, 1010, P, "dome") + A.tvTower(960, 1010, 780, P) + A.lamp(120, 1010, 250, P) + A.lamp(820, 1010, 250, P);
+      // the elder's broom: handle through his right hand, bristles on the ground
+      const BROOM = `<line x1="104" y1="150" x2="80" y2="290" stroke="#8A5A3B" stroke-width="6" stroke-linecap="round"/><path d="M66 284 L94 284 L100 304 L58 304 Z" fill="#D9A25F"/><path d="M64 292 H96" stroke="#B07A3C" stroke-width="3"/>`;
+      const PHONE = `<g transform="rotate(35 26 214)"><rect x="15" y="196" width="22" height="34" rx="4" fill="#1D1B26"/><rect x="18" y="200" width="16" height="25" rx="2" fill="#8FE3FF"/></g>`;
+      F.mount("#s4-c", "C", { x: 560, floor: 1010, scale: 1.25, mood: "smile", cane: false, props: { R: BROOM } });
+      F.mount("#s4-d", "D", { x: 560, floor: 1010, scale: 1.25, props: { L: PHONE } });
+      document.querySelector("#s4-dots").innerHTML = window.DOTS;
+      gsap.set("#s4-dots", { left: 440, top: 548, scale: 0, opacity: 0 });
+      gsap.set("#s4-d", { x: -800 });
+      gsap.set("#s4-d-armL", { rotation: -35, svgOrigin: F.ORIG.L });
+      gsap.set("#s4-d-face", { y: 6 });
+      gsap.set("#s4-title .ln", { clipPath: "inset(0% 100% 0% 0%)" });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s4-world", { x: 520, filter: "blur(14px)" }, { x: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, 0);
+
+      // an elder sweeps the leaves off the pavement
+      tl.to("#s4-c-armR", { keyframes: { rotation: [0, 14, -4, 14, -4, 14, 0] }, svgOrigin: F.ORIG.R, duration: 1.6, ease: "none" }, 0.1);
+      tl.to("#s4-lv", { x: -300, opacity: 0, duration: 1.4, ease: "power1.out" }, 0.3);
+
+      // she walks past on the clean path without a glance
+      F.walk(tl, "s4-d", 0.6, 2.4, 760, { step: 0.22, armsBusy: "L" });
+      F.look(tl, "s4-c", 1.2, -6, 0);
+      F.look(tl, "s4-c", 2.3, 8, 0, 0.3);
+      F.mood(tl, "s4-c", 2.8, "neutral");
+      tl.to("#s4-dots", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 3.05);
+      F.blink(tl, "s4-c", 3.6);
+
+      // and you said nothing
+      tl.to("#s4-world", { filter: "grayscale(0.85)", duration: 0.5, ease: "power2.out" }, 4.0);
+      tl.to("#s4-dim", { opacity: 0.62, duration: 0.5, ease: "power2.out" }, 4.0);
+      tl.to("#s4-title .ln", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.45, ease: "power3.out", stagger: 0.3 }, 4.15);
+      tl.to("#s4-title", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, 6.2);
+
+      // rewind the day
+      tl.to("#s4-dim", { opacity: 0.85, duration: 0.2, ease: "none" }, 6.3);
+      tl.to("#s4-rew", { opacity: 1, duration: 0.15, ease: "none" }, 6.4);
+      tl.fromTo("#s4-st", { x: 600 }, { x: -700, duration: 1.2, ease: "none" }, 6.4);
+      tl.to("#s4-world", { keyframes: { x: [0, 26, -18, 22, -12, 0] }, duration: 1.0, ease: "none" }, 6.45);
+      tl.fromTo("#s4-rew-icon", { scale: 0.6 }, { scale: 1, duration: 0.3, ease: "back.out(2)" }, 6.4);
+
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>

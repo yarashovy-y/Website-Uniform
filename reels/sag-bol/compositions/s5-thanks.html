@@ -1,0 +1,184 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1e5683 0%, #3a80b2 30%, #a7d2e6 53%);
+    }
+    #s5-world {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4320px;
+      height: 1920px;
+    }
+    #s5-street {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4320px;
+      height: 1010px;
+    }
+    #s5-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 4320px;
+      height: 910px;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 178px, rgba(70, 60, 50, 0.1) 178px 182px), #d3ccbf;
+      border-top: 14px solid #b3ab9c;
+    }
+    .s5-spark {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      overflow: visible;
+    }
+    .s5-bub {
+      top: 540px;
+    }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1080" data-height="1920">
+    <div id="s5-world" data-layout-allow-overflow>
+      <svg id="s5-street" data-layout-allow-overflow viewBox="0 0 4320 1010" aria-hidden="true"></svg>
+      <div id="s5-floor"></div>
+      <div id="s5-a" class="fig"></div>
+      <div id="s5-b" class="fig"></div>
+      <div id="s5-e" class="fig"></div>
+      <div id="s5-c" class="fig"></div>
+      <svg id="s5-sp0" class="s5-spark" viewBox="0 0 300 300" aria-hidden="true"></svg>
+      <svg id="s5-sp1" class="s5-spark" viewBox="0 0 300 300" aria-hidden="true"></svg>
+      <svg id="s5-sp2" class="s5-spark" viewBox="0 0 300 300" aria-hidden="true"></svg>
+      <svg id="s5-sp3" class="s5-spark" viewBox="0 0 300 300" aria-hidden="true"></svg>
+    </div>
+    <div id="s5-d" class="fig"></div>
+    <div id="s5-bub0" class="bub bub-thx s5-bub">Sag bol, eje!</div>
+    <div id="s5-bub1" class="bub bub-thx s5-bub">Sag boluň!</div>
+    <div id="s5-bub2" class="bub bub-thx s5-bub">Sag bol!</div>
+    <div id="s5-bub3" class="bub bub-thx s5-bub">Sag boluň, ýaşuly!</div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const A = window.ASH, P = A.DAY;
+      const DX = 360; // where she stands on screen
+      const W = 1080;
+      const at = (ox, svg) => `<g transform="translate(${ox} 0)">${svg}</g>`;
+      const tree = (x, y, r) =>
+        `<rect x="${x - 12}" y="${y}" width="24" height="${1010 - y}" fill="#6b4a2f"/><circle cx="${x}" cy="${y - r * 0.2}" r="${r}" fill="#4e7d45"/><circle cx="${x - r * 0.6}" cy="${y + r * 0.2}" r="${r * 0.7}" fill="#5a8b50"/><circle cx="${x + r * 0.6}" cy="${y + r * 0.2}" r="${r * 0.7}" fill="#5a8b50"/>`;
+      const gol = (x) => `<path d="M${x} -17 l16 -14 l16 14 l-16 14 Z" fill="#E9B03B"/><path d="M${x + 9} -17 l7 -6 l7 6 l-7 6 Z" fill="#1D1B26"/>`;
+      // one street through the day: home, the glass door, the park, the swept pavement
+      document.querySelector("#s5-street").innerHTML =
+        [0, 1, 2, 3].map((i) => at(i * W, A.mountains(1000, P))).join("") +
+        // 0 home
+        at(0, A.tower(-20, 160, 320, 1010, P, "dome") +
+          `<g transform="translate(0 600)"><rect x="250" y="-40" width="850" height="450" fill="#e2c08f"/><rect x="250" y="-40" width="850" height="46" fill="#b8262e"/>` +
+          Array.from({ length: 12 }, (_, i) => gol(290 + i * 70)).join("") + `<rect x="250" y="6" width="850" height="8" fill="#e9b03b"/>` +
+          `<path d="M505 410 V150 A95 95 0 0 1 695 150 V410 Z" fill="#c9a06c"/><path d="M530 410 V158 A70 70 0 0 1 670 158 V410 Z" fill="#7a4a2a"/>` +
+          `<path d="M600 90 V410" stroke="#5e381f" stroke-width="5"/><g fill="#e9b03b"><path d="M565 200 l14 22 l-14 22 l-14 -22 Z"/><path d="M635 200 l14 22 l-14 22 l-14 -22 Z"/></g>` +
+          `<rect x="820" y="80" width="190" height="140" rx="6" fill="#e9b03b"/><rect x="832" y="92" width="166" height="116" fill="#8fb8d0"/></g>`) +
+        // 1 the glass door
+        at(W, `<rect x="300" y="470" width="800" height="540" fill="#F4F1EA"/><rect x="300" y="458" width="800" height="14" fill="#E9B03B"/>` +
+          `<g fill="#9FBDD0"><rect x="340" y="510" width="70" height="90" rx="35"/><rect x="860" y="510" width="70" height="90" rx="35"/><rect x="980" y="510" width="70" height="90" rx="35"/><rect x="860" y="660" width="70" height="120" rx="6"/><rect x="980" y="660" width="70" height="120" rx="6"/></g>` +
+          `<path d="M445 1010 V650 A105 60 0 0 1 655 650 V1010 Z" fill="#E9B03B"/><rect x="460" y="660" width="180" height="350" fill="#F2D9A8"/>` +
+          `<rect x="612" y="660" width="28" height="350" fill="#9FC3D8"/><rect x="612" y="660" width="28" height="350" fill="none" stroke="#E9B03B" stroke-width="6"/>` +
+          A.tvTower(150, 1010, 700, P)) +
+        // 2 the park
+        at(2 * W, A.wheel(200, 640, 170, P) + `<rect x="0" y="930" width="1080" height="80" fill="#86ad74"/>` + A.fountain(820, 1010, P) + tree(80, 770, 85) + tree(1010, 760, 90)) +
+        // 3 the swept pavement
+        at(3 * W, A.tower(80, 150, 320, 1010, P, "tiers") + A.tower(330, 140, 280, 1010, P, "dome") + A.tvTower(960, 1010, 780, P) + A.lamp(250, 1010, 250, P) + A.lamp(840, 1010, 250, P));
+
+      const BUNDLE = (id, hx, on) =>
+        `<g id="${id}" opacity="${on ? 1 : 0}"><circle cx="${hx}" cy="224" r="17" fill="#C8302B"/><path d="M${hx - 10} 210 L${hx} 198 L${hx + 10} 210 Z" fill="#C8302B"/><circle cx="${hx}" cy="226" r="6" fill="#F2C14E"/></g>`;
+      const BOOK = (id, hx, on) =>
+        `<g id="${id}" opacity="${on ? 1 : 0}"><rect x="${hx - 14}" y="200" width="28" height="34" rx="3" fill="#2F6FD6"/><rect x="${hx - 10}" y="200" width="3" height="34" fill="#1E4FA8"/></g>`;
+      const BROOM = `<line x1="104" y1="150" x2="80" y2="290" stroke="#8A5A3B" stroke-width="6" stroke-linecap="round"/><path d="M66 284 L94 284 L100 304 L58 304 Z" fill="#D9A25F"/>`;
+
+      // helpers, by where each stands on screen when the camera stops on them
+      const HX = [616, 740, 546, 660];
+      F.mount("#s5-a", "A", { x: HX[0], floor: 1010, scale: 1.25, mood: "neutral", props: { L: BUNDLE("s5-a-bun", 26, true) } });
+      F.mount("#s5-b", "B", { x: W + HX[1], floor: 1010, scale: 1.25, mood: "neutral" });
+      F.mount("#s5-e", "E", { x: 2 * W + HX[2], floor: 1010, scale: 0.8, mood: "neutral", props: { L: BOOK("s5-e-book", 26, true) } });
+      F.mount("#s5-c", "C", { x: 3 * W + HX[3], floor: 1010, scale: 1.25, mood: "neutral", cane: false, props: { R: BROOM } });
+      F.mount("#s5-d", "D", { x: DX, floor: 1010, scale: 1.25, mood: "smile", props: { R: BUNDLE("s5-d-bunR", 94) + BOOK("s5-d-book", 94), L: BUNDLE("s5-d-bunL", 26) } });
+      gsap.set("#s5-b-armL", { rotation: 50, svgOrigin: F.ORIG.L });
+      gsap.set("#s5-d", { x: -580 });
+      gsap.set(".s5-bub", { left: DX, xPercent: -50, scale: 0, opacity: 0 });
+
+      // a burst of gold stars and two hearts over each helper
+      const heart = (x, y, s) => `<path d="M${x} ${y + 10 * s} C${x - 22 * s} ${y - 6 * s} ${x - 10 * s} ${y - 22 * s} ${x} ${y - 10 * s} C${x + 10 * s} ${y - 22 * s} ${x + 22 * s} ${y - 6 * s} ${x} ${y + 10 * s} Z" fill="#E5484D"/>`;
+      const headY = [690, 640, 772, 640];
+      [0, 1, 2, 3].forEach((i) => {
+        const sp = document.querySelector("#s5-sp" + i);
+        sp.innerHTML =
+          `<g class="st">` + [[40, 120], [80, 50], [150, 22], [220, 50], [260, 120], [150, 70]].map(([x, y], k) => A.star8(x, y, k === 5 ? 9 : 13, "#FFD166")).join("") + `</g>` +
+          `<g class="ht">${heart(70, 150, 1)}${heart(235, 140, 0.8)}</g>`;
+        gsap.set(sp, { left: i * W + HX[i] - 150, top: headY[i] - 130 });
+        gsap.set(sp.querySelector(".st"), { scale: 0, opacity: 0, svgOrigin: "150 150" });
+        gsap.set(sp.querySelector(".ht"), { opacity: 0 });
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // she comes back the same way, phone away, looking up
+      F.walk(tl, "s5-d", 0, 0.8, 0, { step: 0.2 });
+      const beats = [0.8, 3.1, 5.4, 7.7];
+      const ids = ["s5-a", "s5-b", "s5-e", "s5-c"];
+
+      // the elder keeps sweeping until she reaches him
+      tl.to("#s5-c-armR", { keyframes: { rotation: [0, 14, -4, 14, -4, 14, -4, 14, 0] }, svgOrigin: F.ORIG.R, duration: 2.0, ease: "none" }, 5.9);
+
+      // her mother offers the food again
+      F.arm(tl, "s5-a", "L", 0.5, 70, 0.3);
+      F.arm(tl, "s5-d", "R", 0.85, -70, 0.25);
+      F.show(tl, "#s5-a-bun", 1.12, false);
+      F.show(tl, "#s5-d-bunR", 1.12, true);
+      F.arm(tl, "s5-d", "R", 1.35, 0, 0.25);
+      F.arm(tl, "s5-a", "L", 1.4, 0, 0.3);
+      // she moves it to her other hand while walking, so the right is free for the notebook
+      F.show(tl, "#s5-d-bunR", 2.7, false);
+      F.show(tl, "#s5-d-bunL", 2.7, true);
+
+      // the boy holds out the notebook again
+      F.arm(tl, "s5-e", "L", 5.2, 110, 0.25);
+      F.arm(tl, "s5-d", "R", 5.4, -45, 0.25);
+      F.show(tl, "#s5-e-book", 5.72, false);
+      F.show(tl, "#s5-d-book", 5.72, true);
+      F.arm(tl, "s5-d", "R", 5.95, 0, 0.25);
+      F.arm(tl, "s5-e", "L", 5.95, 0, 0.25);
+
+      beats.forEach((b, i) => {
+        const id = ids[i];
+        const sp = "#s5-sp" + i;
+        // she looks up and says it
+        F.look(tl, "s5-d", b, 7, 0, 0.2);
+        tl.to("#s5-d-rig", { keyframes: { y: [0, 6, 0] }, svgOrigin: F.ORIG.rig, duration: 0.4, ease: "power1.inOut" }, b + 0.1);
+        tl.fromTo("#s5-bub" + i, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.2)" }, b + 0.15);
+        // and their face lights up
+        F.look(tl, id, b + 0.1, -7, 0);
+        F.mood(tl, id, b + 0.35, "smile");
+        F.jump(tl, id, b + 0.5, 18);
+        tl.to(sp + " .st", { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2)" }, b + 0.45);
+        tl.to(sp + " .st", { rotation: 25, svgOrigin: "150 150", duration: 1.2, ease: "none" }, b + 0.45);
+        tl.to(sp + " .st", { opacity: 0, duration: 0.3, ease: "power1.in" }, b + 1.35);
+        tl.fromTo(sp + " .ht", { opacity: 0, y: 30 }, { opacity: 1, y: -10, duration: 0.5, ease: "power2.out" }, b + 0.55);
+        tl.to(sp + " .ht", { opacity: 0, y: -50, duration: 0.5, ease: "power1.in" }, b + 1.2);
+        tl.to("#s5-bub" + i, { opacity: 0, y: -16, duration: 0.2, ease: "power1.in" }, b + 1.55);
+        F.look(tl, "s5-d", b + 1.6, 0, 0, 0.2);
+        // walk on to the next
+        if (i < 3) {
+          const t = b + 1.7;
+          F.walk(tl, "s5-d", t, 0.6, 0, { step: 0.15, armsBusy: "" });
+          tl.to("#s5-world", { x: -(i + 1) * W, duration: 0.6, ease: "power2.inOut" }, t);
+          tl.to("#s5-world", { keyframes: { filter: ["blur(0px)", "blur(6px)", "blur(0px)"] }, duration: 0.6, ease: "none" }, t);
+        }
+      });
+
+      // out to the ending
+      tl.to(["#s5-world", "#s5-d"], { x: "-=520", filter: "blur(14px)", duration: 0.4, ease: "power2.in" }, 9.6);
+
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>

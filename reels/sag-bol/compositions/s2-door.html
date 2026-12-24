@@ -1,0 +1,95 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s2-world {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #1e5683 0%, #3a80b2 30%, #a7d2e6 53%);
+    }
+    #s2-city {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1010px;
+    }
+    #s2-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 1080px;
+      height: 910px;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 178px, rgba(70, 60, 50, 0.1) 178px 182px), #d3ccbf;
+      border-top: 14px solid #b3ab9c;
+    }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-world">
+      <svg id="s2-city" data-layout-allow-overflow viewBox="0 0 1080 1010" aria-hidden="true">
+        <g id="s2-back"></g>
+        <!-- a white-marble building with a gold cornice and a glass door -->
+        <rect x="400" y="470" width="700" height="540" fill="#F4F1EA" />
+        <rect x="400" y="458" width="700" height="14" fill="#E9B03B" />
+        <g fill="#9FBDD0">
+          <rect x="430" y="510" width="70" height="90" rx="35" /><rect x="800" y="510" width="70" height="90" rx="35" /><rect x="920" y="510" width="70" height="90" rx="35" />
+          <rect x="430" y="660" width="70" height="120" rx="6" /><rect x="920" y="660" width="70" height="120" rx="6" />
+        </g>
+        <path d="M530 1010 V650 A120 60 0 0 1 770 650 V1010 Z" fill="#E9B03B" />
+        <rect x="545" y="660" width="210" height="350" fill="#F2D9A8" />
+        <rect x="545" y="660" width="210" height="350" fill="#E8B96E" opacity="0.35" />
+        <g id="s2-door">
+          <rect x="545" y="660" width="210" height="350" fill="#9FC3D8" opacity="0.92" />
+          <rect x="545" y="660" width="210" height="350" fill="none" stroke="#E9B03B" stroke-width="8" />
+          <rect x="565" y="820" width="12" height="70" rx="6" fill="#E9B03B" />
+        </g>
+      </svg>
+      <div id="s2-floor"></div>
+      <div id="s2-b" class="fig"></div>
+      <div id="s2-d" class="fig"></div>
+      <div id="s2-dots" class="bub bub-dots"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const A = window.ASH, P = A.DAY;
+      document.querySelector("#s2-back").innerHTML = A.mountains(1000, P) + A.tvTower(170, 1010, 760, P) + A.lamp(330, 1010, 250, P);
+      const PHONE = `<g transform="rotate(35 26 214)"><rect x="15" y="196" width="22" height="34" rx="4" fill="#1D1B26"/><rect x="18" y="200" width="16" height="25" rx="2" fill="#8FE3FF"/></g>`;
+      F.mount("#s2-b", "B", { x: 870, floor: 1010, scale: 1.25, mood: "smile" });
+      F.mount("#s2-d", "D", { x: 650, floor: 1010, scale: 1.25, props: { L: PHONE } });
+      document.querySelector("#s2-dots").innerHTML = window.DOTS;
+      gsap.set("#s2-dots", { left: 756, top: 548, scale: 0, opacity: 0 });
+      gsap.set("#s2-d", { x: -900 });
+      gsap.set("#s2-d-armL", { rotation: -35, svgOrigin: F.ORIG.L });
+      gsap.set("#s2-d-face", { y: 6 });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s2-world", { x: 520, filter: "blur(14px)" }, { x: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, 0);
+
+      // a man sees her coming and holds the door open
+      F.walk(tl, "s2-d", 0.1, 1.9, 0, { step: 0.22, armsBusy: "L" });
+      F.look(tl, "s2-b", 0.4, -8, 0);
+      tl.to("#s2-door", { scaleX: 0.14, svgOrigin: "755 660", duration: 0.45, ease: "power2.inOut" }, 0.7);
+      F.arm(tl, "s2-b", "L", 0.75, 50, 0.4);
+
+      // she walks straight in, eyes down
+      tl.to("#s2-d", { scale: 0.9, y: -18, opacity: 0, duration: 0.4, ease: "power1.in" }, 2.05);
+
+      // he lets the door go
+      F.arm(tl, "s2-b", "L", 2.6, 0, 0.3);
+      tl.to("#s2-door", { scaleX: 1, svgOrigin: "755 660", duration: 0.45, ease: "power2.inOut" }, 2.6);
+      F.look(tl, "s2-b", 2.7, 0, 0);
+      F.mood(tl, "s2-b", 2.9, "neutral");
+      tl.to("#s2-dots", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 3.15);
+      F.blink(tl, "s2-b", 3.8);
+
+      tl.to("#s2-world", { x: -520, filter: "blur(14px)", duration: 0.4, ease: "power2.in" }, 4.6);
+
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,152 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s6-world {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #d9744a 0%, #f09a5b 22%, #f8d59b 43%);
+    }
+    #s6-city {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 820px;
+    }
+    #s6-floor {
+      position: absolute;
+      left: 0;
+      top: 820px;
+      width: 1080px;
+      height: 1100px;
+      background: #3b2540;
+      border-top: 12px solid #e9b03b;
+    }
+    #s6-hearts {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1000px;
+      overflow: visible;
+      z-index: 3;
+    }
+    .s6-fig {
+      z-index: 2;
+    }
+    .s6-title {
+      position: absolute;
+      left: 200px;
+      width: 680px;
+      bottom: 680px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 60px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+    }
+    .s6-title .ln {
+      display: block;
+    }
+    .s6-title .gold {
+      color: var(--gold);
+    }
+    #s6-t3 {
+      font-size: 76px;
+    }
+    #s6-iris {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: radial-gradient(circle at 50% 40%, #efe9dc 0%, #e4ddcd 100%);
+      clip-path: circle(0px at 480px 729px);
+    }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1080" data-height="1920">
+    <div id="s6-world">
+      <svg id="s6-city" data-layout-allow-overflow viewBox="0 0 1080 820" aria-hidden="true"></svg>
+      <div id="s6-floor"></div>
+      <div id="s6-a" class="fig s6-fig"></div>
+      <div id="s6-b" class="fig s6-fig"></div>
+      <div id="s6-d" class="fig s6-fig"></div>
+      <div id="s6-e" class="fig s6-fig"></div>
+      <div id="s6-c" class="fig s6-fig"></div>
+      <svg id="s6-hearts" viewBox="0 0 1080 1000" aria-hidden="true"></svg>
+
+      <div id="s6-t1" class="s6-title clip" data-start="0.6" data-duration="2.6" data-track-index="0">
+        <span class="ln">“Sag bol” —</span><span class="ln gold">iki söz.</span>
+      </div>
+      <div id="s6-t2" class="s6-title clip" data-start="3.4" data-duration="2.8" data-track-index="0">
+        <span class="ln">Ýöne bir adamy</span><span class="ln">bütin gün</span><span class="ln gold">begendirip biler.</span>
+      </div>
+      <div id="s6-iris"></div>
+      <div id="s6-t3" class="s6-title clip" data-start="6.4" data-duration="3.0" data-track-index="0">
+        <span class="ln">Bu gün kime</span><span class="ln gold">“sag bol”</span><span class="ln">diýersiň?</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const A = window.ASH, P = A.GOLDEN;
+      // Ashgabat at golden hour
+      document.querySelector("#s6-city").innerHTML =
+        A.mountains(810, P) + A.tower(-20, 150, 260, 820, P, "dome") + A.wedding(250, 820, P) +
+        A.tower(420, 150, 230, 820, P, "cornice") + A.tower(600, 160, 280, 820, P, "tiers") + A.tvTower(960, 820, 600, P);
+
+      const crew = [
+        ["s6-a", "A", 200, 0.7],
+        ["s6-b", "B", 330, 0.7],
+        ["s6-d", "D", 480, 0.7],
+        ["s6-e", "E", 610, 0.455],
+        ["s6-c", "C", 740, 0.7],
+      ];
+      crew.forEach(([id, k, x, s]) => F.mount("#" + id, k, { x: x, floor: 820, scale: s, mood: "smile", cane: k === "C" }));
+
+      // hearts that rise over the group, one after another
+      const heart = (x, y, s, i) =>
+        `<path id="s6-h${i}" d="M${x} ${y + 10 * s} C${x - 22 * s} ${y - 6 * s} ${x - 10 * s} ${y - 22 * s} ${x} ${y - 10 * s} C${x + 10 * s} ${y - 22 * s} ${x + 22 * s} ${y - 6 * s} ${x} ${y + 10 * s} Z" fill="#E5484D" opacity="0"/>`;
+      const hs = [[200, 560, 1.2], [480, 540, 1.5], [740, 560, 1.2], [330, 570, 1], [610, 640, 1], [480, 540, 1.2]];
+      document.querySelector("#s6-hearts").innerHTML = hs.map(([x, y, s], i) => heart(x, y, s, i)).join("");
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s6-world", { x: 520, filter: "blur(14px)" }, { x: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, 0);
+
+      // everyone is glad
+      crew.forEach(([id], i) => F.jump(tl, id, 0.35 + i * 0.09, 20));
+      [0, 1, 2, 3, 4].forEach((i) => F.look(tl, crew[i][0], 0.3, i < 2 ? 6 : i > 2 ? -6 : 0, 0));
+      [0.9, 1.5, 2.4, 3.4, 4.6, 6.0].forEach((t, i) => {
+        tl.fromTo("#s6-h" + i, { opacity: 0, y: 0, scale: 0.6, svgOrigin: `${hs[i][0]} ${hs[i][1]}` },
+          { opacity: 1, y: -60, scale: 1, svgOrigin: `${hs[i][0]} ${hs[i][1]}`, duration: 0.6, ease: "power2.out" }, t);
+        tl.to("#s6-h" + i, { opacity: 0, y: -130, duration: 0.6, ease: "power1.in" }, t + 0.8);
+      });
+      F.blink(tl, "s6-b", 2.0);
+      F.blink(tl, "s6-c", 3.0);
+      F.blink(tl, "s6-a", 4.2);
+
+      // titles: each line drawn in from the left, then cleared with a blur
+      function title(sel, t, out) {
+        tl.fromTo(sel + " .ln", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power3.out", stagger: 0.14 }, t);
+        if (out) tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, out);
+      }
+      title("#s6-t1", 0.65, 3.0);
+      title("#s6-t2", 3.45, 6.0);
+      title("#s6-t3", 6.45);
+
+      // they all look at you; she waves
+      [0, 1, 2, 3, 4].forEach((i) => F.look(tl, crew[i][0], 6.4 + i * 0.06, 0, 0));
+      tl.to("#s6-d-armR", { keyframes: { rotation: [0, -150, -125, -150, -125, -150] }, svgOrigin: F.ORIG.R, duration: 0.9, ease: "none" }, 6.7);
+      F.jump(tl, "s6-e", 7.4, 16);
+
+      // she opens onto the MIRAS card
+      tl.fromTo("#s6-iris", { clipPath: "circle(0px at 480px 729px)" }, { clipPath: "circle(2300px at 480px 729px)", duration: 0.45, ease: "power2.in" }, 8.75);
+
+      window.__timelines["s6"] = tl;
+    })();
+  </script>
+</template>

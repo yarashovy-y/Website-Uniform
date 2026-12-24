@@ -1,0 +1,123 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s1-world {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #24485c 0%, #2f5e74 50%, #2a5468 53%);
+    }
+    #s1-room {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1010px;
+    }
+    #s1-floor {
+      position: absolute;
+      left: 0;
+      top: 1010px;
+      width: 1080px;
+      height: 910px;
+      background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 148px, rgba(40, 20, 10, 0.18) 148px 152px), #8a5a3b;
+      border-top: 14px solid #6e4429;
+    }
+    #s1-hook {
+      position: absolute;
+      left: 140px;
+      top: 330px;
+      width: 760px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 72px;
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: var(--cream);
+    }
+    #s1-hook .gold {
+      color: var(--gold);
+    }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920">
+    <div id="s1-world">
+      <svg id="s1-room" data-layout-allow-overflow viewBox="0 0 1080 1010" aria-hidden="true"></svg>
+      <div id="s1-floor"></div>
+      <div id="s1-a" class="fig"></div>
+      <div id="s1-d" class="fig"></div>
+      <div id="s1-dots" class="bub bub-dots"></div>
+    </div>
+    <div id="s1-hook">Bu gün näçe adam<br />saňa <span class="gold">kömek etdi?</span></div>
+  </div>
+  <script>
+    (function () {
+      const F = window.FIG;
+      const A = window.ASH, P = A.DAY;
+      // a Turkmen home: a red carpet on the wall, a window onto Ashgabat, the door out on the left
+      const gol = (cx, cy) =>
+        `<path d="M${cx} ${cy - 44} L${cx + 40} ${cy - 18} L${cx + 40} ${cy + 18} L${cx} ${cy + 44} L${cx - 40} ${cy + 18} L${cx - 40} ${cy - 18} Z" fill="#7A1E1E"/>` +
+        `<path d="M${cx} ${cy - 26} L${cx + 22} ${cy} L${cx} ${cy + 26} L${cx - 22} ${cy} Z" fill="#F2C14E"/><circle cx="${cx}" cy="${cy}" r="7" fill="#1D1B26"/>`;
+      document.querySelector("#s1-room").innerHTML =
+        // door
+        `<rect x="-20" y="560" width="160" height="450" fill="#5a3a24"/><rect x="0" y="580" width="120" height="430" fill="#7a4a2a"/><circle cx="104" cy="800" r="7" fill="#FFD166"/>` +
+        // window onto the city
+        `<rect x="190" y="610" width="250" height="250" rx="8" fill="#E9B03B"/>` +
+        `<svg x="202" y="622" width="226" height="226" viewBox="760 300 340 340" preserveAspectRatio="xMidYMid slice">` +
+        `<rect x="760" y="0" width="400" height="700" fill="#8EC6E2"/>` + A.mountains(640, P) + A.tower(780, 120, 200, 640, P, "dome") + A.tvTower(990, 640, 330, P) + `</svg>` +
+        `<rect x="311" y="622" width="8" height="226" fill="#E9B03B"/><rect x="202" y="731" width="226" height="8" fill="#E9B03B"/>` +
+        // carpet
+        `<rect x="560" y="590" width="400" height="380" rx="6" fill="#B3262C"/><rect x="580" y="610" width="360" height="340" fill="none" stroke="#F2C14E" stroke-width="6"/>` +
+        `<rect x="596" y="626" width="328" height="308" fill="none" stroke="#1D1B26" stroke-width="3" stroke-dasharray="10 8"/>` +
+        gol(680, 700) + gol(840, 700) + gol(680, 860) + gol(840, 860) +
+        `<path d="M570 970 v18 M590 970 v18 M610 970 v18 M630 970 v18 M650 970 v18 M670 970 v18 M690 970 v18 M710 970 v18 M730 970 v18 M750 970 v18 M770 970 v18 M790 970 v18 M810 970 v18 M830 970 v18 M850 970 v18 M870 970 v18 M890 970 v18 M910 970 v18 M930 970 v18 M950 970 v18" stroke="#F2C14E" stroke-width="3"/>`;
+
+      const PHONE = (id, side) => {
+        const hx = side === "L" ? 26 : 94;
+        const r = side === "L" ? 35 : -35;
+        return `<g id="${id}" transform="rotate(${r} ${hx} 214)"><rect x="${hx - 11}" y="196" width="22" height="34" rx="4" fill="#1D1B26"/><rect x="${hx - 8}" y="200" width="16" height="25" rx="2" fill="#8FE3FF"/></g>`;
+      };
+      const BUNDLE = (id, hx) =>
+        `<g id="${id}" opacity="0"><circle cx="${hx}" cy="224" r="17" fill="#C8302B"/><path d="M${hx - 10} 210 L${hx} 198 L${hx + 10} 210 Z" fill="#C8302B"/>` +
+        `<circle cx="${hx}" cy="226" r="6" fill="#F2C14E"/><path d="M${hx - 14} 218 Q${hx} 214 ${hx + 14} 218" stroke="#F2C14E" stroke-width="2.5" fill="none"/></g>`;
+
+      F.mount("#s1-a", "A", { x: 650, floor: 1010, scale: 1.25, mood: "smile", props: { L: BUNDLE("s1-a-bun", 26) } });
+      F.mount("#s1-d", "D", { x: 410, floor: 1010, scale: 1.25, props: { L: PHONE("s1-d-ph", "L"), R: BUNDLE("s1-d-bun", 94) } });
+      document.querySelector("#s1-dots").innerHTML = window.DOTS;
+      gsap.set("#s1-dots", { left: 596, top: 604, scale: 0, opacity: 0 });
+      gsap.set("#s1-a-bun", { opacity: 1 });
+      gsap.set("#s1-d", { x: 740 });
+      gsap.set("#s1-d-armL", { rotation: -35, svgOrigin: F.ORIG.L });
+      gsap.set("#s1-d-face", { y: 6 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // she comes through the room with her eyes on the phone
+      F.walk(tl, "s1-d", 0.2, 1.4, 0, { step: 0.22, armsBusy: "L" });
+
+      // her mother holds out the food she made; she takes it without looking up
+      F.arm(tl, "s1-a", "L", 1.75, 70, 0.3);
+      F.look(tl, "s1-a", 1.75, -6, 0);
+      F.arm(tl, "s1-d", "R", 2.0, -70, 0.25);
+      F.show(tl, "#s1-a-bun", 2.35, false);
+      F.show(tl, "#s1-d-bun", 2.35, true);
+      tl.to("#s1-hook", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, 2.6);
+      F.arm(tl, "s1-d", "R", 2.5, 0, 0.25);
+      F.arm(tl, "s1-a", "L", 2.6, 0, 0.3);
+      F.walk(tl, "s1-d", 2.8, 1.2, -640, { step: 0.22, armsBusy: "both" });
+
+      // nobody said a word to her
+      F.look(tl, "s1-a", 3.0, -9, 0, 0.25);
+      F.mood(tl, "s1-a", 4.0, "neutral");
+      tl.to("#s1-dots", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 4.3);
+      F.blink(tl, "s1-a", 4.9);
+
+      // whip to the street
+      tl.to("#s1-world", { x: -520, filter: "blur(14px)", duration: 0.4, ease: "power2.in" }, 5.6);
+
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

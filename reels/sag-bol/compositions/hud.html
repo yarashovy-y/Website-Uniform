@@ -1,0 +1,77 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #hud-row {
+      position: absolute;
+      left: 140px;
+      top: 296px;
+      display: flex;
+      gap: 18px;
+    }
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 26px;
+      border-radius: 40px;
+      background: rgba(29, 27, 38, 0.8);
+      border: 3px solid rgba(255, 244, 224, 0.25);
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 40px;
+      line-height: 1;
+      color: var(--cream);
+    }
+    .num {
+      position: relative;
+      width: 34px;
+      height: 44px;
+    }
+    .num span {
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 34px;
+      text-align: center;
+      opacity: 0;
+    }
+    #hud-s .num span {
+      color: var(--gold);
+    }
+    #hud-s .num .zero {
+      color: #ff7a7a;
+    }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1080" data-height="1920">
+    <div id="hud-row">
+      <div id="hud-k" class="pill">Kömek<span class="num"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></span></div>
+      <div id="hud-s" class="pill">Sag bol<span class="num"><span class="zero">0</span><span>1</span><span>2</span><span>3</span><span>4</span></span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // a running count: help received against thanks given (times are local; the HUD starts at 2.8 s)
+      const tl = gsap.timeline({ paused: true });
+      const k = document.querySelectorAll("#hud-k .num span");
+      const s = document.querySelectorAll("#hud-s .num span");
+      gsap.set([k[0], s[0]], { opacity: 1 });
+      tl.fromTo("#hud-row", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0);
+      function step(list, n, t, pill) {
+        tl.to(list[n - 1], { opacity: 0, duration: 0.05, ease: "none" }, t);
+        tl.fromTo(list[n], { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, t);
+        tl.fromTo(pill, { scale: 1.12 }, { scale: 1, duration: 0.35, ease: "power2.out" }, t);
+      }
+      [0.6, 5.4, 11.95, 15.1].forEach((t, i) => step(k, i + 1, t, "#hud-k"));
+      // nobody was thanked: the zero turns red and pulses
+      tl.to("#hud-s", { borderColor: "#ff7a7a", duration: 0.2, ease: "none" }, 17.3);
+      tl.to("#hud-s", { keyframes: { scale: [1, 1.15, 1, 1.15, 1] }, duration: 1.0, ease: "power1.inOut" }, 17.4);
+      tl.to("#hud-s", { borderColor: "#ffd166", duration: 0.2, ease: "none" }, 22.0);
+      [22.05, 24.35, 26.65, 28.95].forEach((t, i) => step(s, i + 1, t, "#hud-s"));
+      tl.to("#hud-row", { opacity: 0, y: -20, duration: 0.3, ease: "power2.in" }, 30.4);
+      window.__timelines["hud"] = tl;
+    })();
+  </script>
+</template>
