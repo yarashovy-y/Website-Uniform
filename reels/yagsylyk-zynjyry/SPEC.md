@@ -14,3 +14,4 @@ Look: flat illustration, one colour world per act, shared character rig (index.h
 Transitions: whip (street→stop), iris from the elder (stop→home), cut on exit (home→park), tilt up with the kite (park→finale).
 
 - End card: at 42.35 s a cream circle opens from the golden "Sen!" figure onto the MIRAS logo animation (assets/miras-logo.mp4, its own sound kept), 42.8–47.3 s.
+- Music: "Quiet Wisdom" (user-supplied, assets/song-full.mp3) from 30.62 s for 43 s; its lift (song 59–61.5 s) lands on the golden thread at 28–31 s; 0.3 s fade-in, 2 s fade-out ending under the iris before the logo sound. Mix measured -15.9 LUFS, -3 dBTP.
