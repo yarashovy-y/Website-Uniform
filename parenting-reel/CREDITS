@@ -1,0 +1,10 @@
+Connection Before Correction: credits for third-party material
+
+Font: Cormorant Garamond, by Christian Thalmann (Catharsis Fonts). SIL Open Font License 1.1 (fonts/OFL.txt).
+  Source: https://github.com/google/fonts/tree/main/ofl/cormorantgaramond
+Voice: Kokoro-82M text-to-speech (voice "af_heart"), run offline through kokoro-onnx. Apache License 2.0.
+  Source: https://github.com/thewh1teagle/kokoro-onnx, model https://huggingface.co/hexgrad/Kokoro-82M
+Music and sound effects: synthesized in code for this film (mix.py), using the procedural tools in the
+  Lemo-Opuscar library's core/audio/sfx.py. No samples, no stock audio.
+Picture: drawn in code (film.js, Canvas 2D). No generated imagery, no stock footage.
+Production tools: Lemo-Opuscar library (render, events, subtitle tools), headless Chromium, ffmpeg.

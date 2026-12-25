@@ -1,0 +1,12 @@
+[
+ {"id":"l01","text":"Your child isn't giving you a hard time.","voice":"af_heart","speed":0.9},
+ {"id":"l02","text":"They're having one.","voice":"af_heart","speed":0.86},
+ {"id":"l03","text":"A meltdown is a small brain, flooded by big feelings.","voice":"af_heart","speed":0.9},
+ {"id":"l04","text":"And a lecture can't reach it. Not yet.","voice":"af_heart","speed":0.9},
+ {"id":"l05","text":"So, before you correct, connect.","voice":"af_heart","speed":0.86},
+ {"id":"l06","text":"Get low. Soften your voice.","voice":"af_heart","speed":0.86},
+ {"id":"l07","text":"Name the feeling. You're so frustrated.","voice":"af_heart","speed":0.88},
+ {"id":"l08","text":"When they feel safe, the storm passes.","voice":"af_heart","speed":0.88},
+ {"id":"l09","text":"And then, they can actually learn.","voice":"af_heart","speed":0.9},
+ {"id":"l10","text":"Connection before correction.","voice":"af_heart","speed":0.84}
+]

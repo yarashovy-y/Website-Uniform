@@ -1,0 +1,10 @@
+Atalar sözi: "Ýedi ölçäp, bir kes." (Measure seven times, cut once). Ink brush (sumi-e), 10 s + Miras logo, Turkmen text, no narration.
+
+Font: Cormorant Garamond, by Christian Thalmann (Catharsis Fonts). SIL Open Font License 1.1 (fonts/OFL.txt).
+  Source: https://github.com/google/fonts/tree/main/ofl/cormorantgaramond
+Music: "Sorama" by Çary Hekimow, excerpt from 0:21 (faded to silence on the bar at 0:32.5), supplied by the
+  channel owner. Rights belong to the artist and rights holders; the song file is not kept in this repository.
+End card: Miras logo animation with its sound, supplied by the channel owner (miras/miras-logo-animation.mp4).
+Picture: painted in code (ink.js + comp.js, WebGL2 rice-paper compositor; main.js). No generated imagery, no stock footage.
+Engine: adapted from the Lemo-Opuscar library (Ink brush (sumi-e) style, github.com/lemomo-ai/lemo-opuscar).
+Production tools: Lemo-Opuscar render tools, headless Chromium, ffmpeg.
